@@ -6,40 +6,31 @@ Uses keyword matching first; falls back to the LLM if no keyword matches.
 Modules, their keywords and descriptions come from agent_config.json.
 """
 import re
-import json
-import urllib.request
-import os
 
 from core import config
-
-COPILOT_API = "https://api.githubcopilot.com/chat/completions"
-COPILOT_CFG = os.path.expanduser("~/.copilot/config.json")
+from core.llm import chat
 
 
-def _get_copilot_token():
-    with open(COPILOT_CFG) as f:
-        lines = [l for l in f if not l.strip().startswith("//")]
-        cfg = json.loads("".join(lines))
-    return list(cfg.get("copilotTokens", {}).values())[0]
-
-
-def _keyword_classify(text: str) -> list[str]:
-    """Return list of matching modules (may be multiple). Config order = priority."""
-    text_lower = text.lower()
-    matches = []
+def _keyword_classify(text: str, title: str = "") -> list[str]:
+    """Return matching modules, best first. Score = keyword hits, with hits in the
+    story title counting three times; ties keep config order."""
+    text_lower, title_lower = text.lower(), title.lower()
+    scores = {}
     for module, info in config.modules().items():
-        if any(kw.lower() in text_lower for kw in info.get("keywords", [])):
-            if module not in matches:
-                matches.append(module)
-    return matches
+        if module in config.shared_modules():
+            continue
+        score = sum(text_lower.count(kw.lower()) + 2 * title_lower.count(kw.lower())
+                    for kw in info.get("keywords", []))
+        if score:
+            scores[module] = score
+    return sorted(scores, key=lambda m: -scores[m])
 
 
 def _llm_classify(story_name: str, story_desc: str) -> list[str]:
     """Ask the LLM to classify when keywords don't give a clear answer."""
-    modules = config.modules()
+    modules = {k: v for k, v in config.modules().items() if k not in config.shared_modules()}
     if not modules:
         return []
-    token = _get_copilot_token()
     modules_desc = "\n".join(
         f"- {name}: {info.get('description', '')}" for name, info in modules.items()
     )
@@ -56,26 +47,7 @@ Respond with ONLY a comma-separated list of module names from:
 {names}
 """
     try:
-        resp = urllib.request.urlopen(
-            urllib.request.Request(
-                COPILOT_API,
-                json.dumps({
-                    "model": config.llm()["model"],
-                    "messages": [{"role": "user", "content": prompt}],
-                    "max_tokens": 50,
-                }).encode(),
-                headers={
-                    "Authorization": f"Bearer {token}",
-                    "Content-Type": "application/json",
-                    "Editor-Version": "vscode/1.85.0",
-                    "Copilot-Integration-Id": "vscode-chat",
-                },
-                method="POST",
-            ),
-            timeout=20,
-        )
-        result = json.loads(resp.read().decode())
-        answer = result["choices"][0]["message"]["content"].strip().lower()
+        answer = chat(prompt, max_tokens=50).lower()
         return [m.strip() for m in answer.split(",") if m.strip() in modules]
     except Exception as e:
         print(f"  ⚠ LLM classify failed: {e} — using default module")
@@ -92,7 +64,7 @@ def classify_module(story: dict, verbose=True) -> list[str]:
     desc = re.sub(r"<[^>]+>", " ", desc)
     combined = f"{name} {desc}"
 
-    modules = _keyword_classify(combined)
+    modules = _keyword_classify(combined, name)
 
     if verbose:
         if modules:

@@ -29,7 +29,7 @@ sys.path.insert(0, str(AGENT_ROOT))
 
 from mcp.server.fastmcp import FastMCP
 
-from core.story_fetcher import client_for, default_client
+from core.story_fetcher import client_for, all_clients
 from core.module_classifier import classify_module
 from core.step_catalog import StepCatalog
 from agent import run_story, run_auto
@@ -56,12 +56,23 @@ def _capture_stdout(func, *args, **kwargs):
 
 @mcp.tool()
 def list_stories() -> str:
-    """List the Automated Test stories from the Agile tracker that are available
-    for test generation. Shows story ID, name, status, and whether tests
-    already exist."""
-    client = default_client()
-    stories = client.find_automated_test_stories()
-    lines = [f"📋 Automated Test Stories ({len(stories)} found):\n"]
+    """List the stories from every enabled tracker (local JSON file, GitHub Issues,
+    Jira, MCP) that are available for test generation. Shows story ID, name,
+    status, and whether tests already exist."""
+    lines = []
+    for client in all_clients():
+        try:
+            stories = client.find_automated_test_stories()
+        except Exception as e:
+            lines.append(f"⚠ {client.name}: {e}")
+            continue
+        lines.append(f"\n📋 {client.name} ({len(stories)} found):")
+        lines.extend(_story_lines(stories))
+    return "\n".join(lines).strip() or "No trackers enabled in agent_config.json."
+
+
+def _story_lines(stories):
+    lines = []
     for s in stories:
         sid = s.get("BusinessID", "?")
         name = s.get("Name", "?")
@@ -69,23 +80,26 @@ def list_stories() -> str:
         cov = s.get("TestCoverage", "")
         covered = "✅" if cov else "  "
         lines.append(f"  {covered} {sid:12s} [{status:18s}] {name}")
-    return "\n".join(lines)
+    return lines
 
 
 @mcp.tool()
 def generate_tests(story_id: str, module: str = None,
-                   dry_run: bool = False, no_pr: bool = False) -> str:
+                   dry_run: bool = False, no_pr: bool = False,
+                   verify: bool = False, no_story_update: bool = False) -> str:
     """Generate Cucumber BDD tests (.feature + Java StepDef) for a given
     Agile story. Fetches the story, classifies the test module, generates
     Gherkin scenarios and Java step methods, validates them, writes to the
     codebase, and optionally raises a GitHub PR.
 
     Args:
-        story_id: The Agile story ID (e.g. 'US-12345').
+        story_id: The story ID, e.g. 'STORY-101' (local file) or 'GH-3' (GitHub issue).
         module: Force a specific module classification instead of auto-detect.
                 Valid values are the module names in agent_config.json.
         dry_run: If true, preview only — no files are written and no PR is raised.
         no_pr: If true, skip GitHub PR creation (files are written locally only).
+        verify: If true, run the generated scenarios and report pass/fail.
+        no_story_update: If true, do not write the result back to the story.
     """
     result, output = _capture_stdout(
         run_story,
@@ -93,7 +107,9 @@ def generate_tests(story_id: str, module: str = None,
         force_module=module,
         dry_run=dry_run,
         no_pr=no_pr,
+        no_story_update=no_story_update,
         verbose=True,
+        verify=verify,
     )
 
     summary_parts = [output]
@@ -104,6 +120,8 @@ def generate_tests(story_id: str, module: str = None,
         summary_parts.append(f"   Scenarios : {result.get('scenarios')}")
         if result.get("pr_url"):
             summary_parts.append(f"   PR        : {result['pr_url']}")
+        if result.get("story_url"):
+            summary_parts.append(f"   Story     : {result['story_url']}")
     else:
         summary_parts.append(f"\n❌ Failed: {result.get('error', 'Unknown error')}")
 
@@ -117,7 +135,7 @@ def get_story_details(story_id: str) -> str:
     format (see "trackers" in agent_config.json).
 
     Args:
-        story_id: The story ID (e.g. 'US-12345').
+        story_id: The story ID, e.g. 'STORY-101' or 'GH-3'.
     """
     client = client_for(story_id)
 
@@ -129,6 +147,7 @@ def get_story_details(story_id: str) -> str:
         f"📖 Story: {story.get('Name', '?')}",
         f"   ID     : {story_id}",
         f"   Status : {story.get('Status', '?')}",
+        f"   Link   : {story.get('URL', '')}",
         f"   Description: {story.get('Description', 'N/A')}",
     ]
     acs = story.get("acceptance_criteria", [])

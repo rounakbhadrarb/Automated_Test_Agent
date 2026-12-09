@@ -41,7 +41,7 @@ def append_to_feature(feature_file: str, new_scenarios: str, story_id: str,
 
     # Clean up the scenarios text — remove any Feature:/Background: blocks
     # that the LLM may have accidentally included
-    cleaned = _strip_feature_header(new_scenarios)
+    cleaned = _strip_feature_header(re.sub(r"```(?:gherkin|cucumber)?\s*", "", new_scenarios))
     cleaned = cleaned.strip()
     if not cleaned:
         return {"ok": False, "error": "No scenario content to append"}
@@ -55,6 +55,7 @@ def append_to_feature(feature_file: str, new_scenarios: str, story_id: str,
         # Tag each Scenario line
         cleaned = re.sub(r'^(  Scenario:)', f'  @{story_id}\n  Scenario:', cleaned, flags=re.MULTILINE)
 
+    cleaned = _indent_scenarios(cleaned)
     new_content = content.rstrip() + "\n\n  # Story: " + story_id + "\n" + cleaned + "\n"
 
     if not dry_run:
@@ -72,8 +73,8 @@ def append_to_feature(feature_file: str, new_scenarios: str, story_id: str,
 
 
 def create_feature_file(feature_file: str, feature_name: str, new_scenarios: str,
-                        story_id: str, dry_run=False) -> dict:
-    """Create a new .feature file from scratch."""
+                        story_id: str, dry_run=False, feature_tags: list = None) -> dict:
+    """Create a new .feature file from scratch (keeps the LLM's Feature: block if it wrote one)."""
     path = Path(feature_file)
     path.parent.mkdir(parents=True, exist_ok=True)
 
@@ -85,7 +86,18 @@ def create_feature_file(feature_file: str, feature_name: str, new_scenarios: str
     if story_id and f"@{story_id}" not in cleaned:
         cleaned = re.sub(r'^(  Scenario:)', f'  @{story_id}\n  Scenario:', cleaned, flags=re.MULTILINE)
 
-    content = f"Feature: {feature_name}\n\n{cleaned}\n"
+    cleaned = re.sub(r"```(?:gherkin|cucumber)?\s*", "", cleaned).strip()
+    cleaned = _indent_scenarios(cleaned)
+    tags = " ".join(feature_tags or [])
+    if re.search(r"^\s*Feature:", cleaned, re.MULTILINE):
+        lines = cleaned.split("\n")
+        idx = next(i for i, l in enumerate(lines) if l.strip().startswith("Feature:"))
+        # tags written by the LLM above Feature: are kept; ours are added if missing
+        if tags and not (idx > 0 and lines[idx - 1].strip().startswith("@")):
+            lines.insert(idx, tags)
+        content = "\n".join(lines) + "\n"
+    else:
+        content = (f"{tags}\n" if tags else "") + f"Feature: {feature_name}\n\n{cleaned}\n"
     if not dry_run:
         path.write_text(content)
 
@@ -131,8 +143,8 @@ def append_to_stepdef(stepdef_file: str, new_methods: str, new_imports: list[str
     new_content = (
         content[:last_brace]
         + story_comment
-        + methods
-        + "\n}"
+        + methods.rstrip()
+        + "\n}\n"
     )
 
     method_count = len(re.findall(r'@(?:Given|When|Then|And)\s*\(', methods))
@@ -168,23 +180,25 @@ def create_stepdef_file(stepdef_file: str, java_package: str, stepdef_class: str
         return {"ok": False, "error": f"StepDef already exists: {stepdef_file}"}
 
     tpl = config.stepdef_template()
-    header = tpl.get("header", "").format(year=datetime.now().year)
+    header = tpl.get("header", "").replace("{year}", str(datetime.now().year))
     if header and not header.endswith("\n"):
         header += "\n\n"
     base_class = base_class if base_class is not None else tpl.get("base_class", "")
     base_extends = f" extends {base_class}" if base_class else ""
     feature_path = Path(feature_file_name).name
     annotations = "".join(
-        a.format(feature_file=feature_path) + "\n" for a in tpl.get("class_annotations", [])
+        a.replace("{feature_file}", feature_path) + "\n" for a in tpl.get("class_annotations", [])
     )
+    # e.g. fields + constructor for dependency injection; {class_name} is replaced
+    body_prefix = "\n".join(tpl.get("class_body_prefix", [])).replace("{class_name}", stepdef_class)
+    if body_prefix:
+        body_prefix = body_prefix.rstrip() + "\n\n"
 
     imports_block = "\n".join(sorted(set(imports + tpl.get("imports", [
         "import io.cucumber.java.en.Given;",
         "import io.cucumber.java.en.When;",
         "import io.cucumber.java.en.Then;",
-        "import io.cucumber.java.en.And;",
-        "import org.junit.Assert;",
-    ]))))
+    ])), key=lambda i: (i.startswith("import static"), i)))
 
     content = f"""{header}package {java_package};
 
@@ -192,8 +206,7 @@ def create_stepdef_file(stepdef_file: str, java_package: str, stepdef_class: str
 
 {annotations}public class {stepdef_class}{base_extends} {{
 
-{_clean_java_methods(all_methods)}
-
+{body_prefix}{_clean_java_methods(all_methods).rstrip()}
 }}
 """
     if not dry_run:
@@ -209,6 +222,31 @@ def create_stepdef_file(stepdef_file: str, java_package: str, stepdef_class: str
 
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
+
+STEP_KEYWORDS = ("Given ", "When ", "Then ", "And ", "But ", "* ", "|", '"""', "Examples:")
+
+
+def _indent_scenarios(text: str) -> str:
+    """Normalise Gherkin indentation: tags/Scenario 2 spaces, steps 4, Examples tables 6."""
+    out = []
+    for line in text.split("\n"):
+        t = line.strip()
+        if not t:
+            out.append("")
+        elif t.startswith("Feature:"):
+            out.append(t)
+        elif t.startswith(("@", "Scenario", "Background:", "Rule:", "#")):
+            out.append("  " + t)
+        elif t.startswith("Examples:"):
+            out.append("    " + t)
+        elif t.startswith("|"):
+            out.append("      " + t)
+        elif t.startswith(STEP_KEYWORDS):
+            out.append("    " + t)
+        else:
+            out.append(line if line.startswith("  ") else "    " + t)  # free text / descriptions
+    return "\n".join(out)
+
 
 def _strip_feature_header(text: str) -> str:
     """Remove Feature:/Background: blocks from scenario text (LLM sometimes includes them)."""
@@ -257,25 +295,21 @@ def _inject_imports(content: str, new_imports: list[str]) -> str:
 
 
 def _clean_java_methods(methods: str) -> str:
-    """Clean up generated Java methods — remove markdown fences, extra whitespace."""
-    # Remove markdown code blocks
-    methods = re.sub(r'```(?:java)?\s*', '', methods)
-    methods = re.sub(r'```\s*', '', methods)
-    # Normalize indentation — ensure 4-space indent on method lines
-    lines = methods.split("\n")
-    cleaned = []
-    for line in lines:
-        if line.strip():
-            # If line has no leading whitespace but contains @Given etc, add 4 spaces
-            if re.match(r'^@(?:Given|When|Then|And|Override)', line):
-                cleaned.append("    " + line)
-            elif re.match(r'^public\s', line):
-                cleaned.append("    " + line)
-            else:
-                cleaned.append(line)
-        else:
-            cleaned.append(line)
-    return "\n".join(cleaned)
+    """Remove markdown fences and indent the methods one level (4 spaces) inside the class."""
+    methods = re.sub(r'```(?:java)?[ \t]*\n?', '', methods).strip("\n").expandtabs(4)
+    # Methods may arrive with different indentation (e.g. the self-repair pass), so each
+    # top-level line sets the base indentation that is replaced for its whole method.
+    out, depth, base = [], 0, ""
+    for line in methods.split("\n"):
+        if not line.strip():
+            out.append("")
+            continue
+        if depth <= 0:
+            depth, base = 0, line[:len(line) - len(line.lstrip())]
+        body = line[len(base):] if line.startswith(base) else line.lstrip()
+        out.append("    " + body)
+        depth += line.count("{") - line.count("}")
+    return "\n".join(out)
 
 
 def rollback(file_path: str) -> bool:

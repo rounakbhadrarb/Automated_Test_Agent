@@ -6,8 +6,13 @@ Lookup order for the config file:
   1. AGENT_CONFIG environment variable
   2. <agent root>/agent_config.json
   3. ~/.config/automated-test-agent/agent_config.json
+  4. <agent root>/agent_config.example.json (the bundled demo configuration)
 
-Copy agent_config.example.json to one of these locations and edit it.
+Relative paths:
+  - paths.repo_root is resolved against the folder that holds the config file.
+  - paths.test_module, paths.skills_dir, paths.design_docs_dir and a json tracker's
+    "path" are resolved against repo_root.
+
 A few values can be overridden from the environment (GITHUB_REPO, GITHUB_TOKEN).
 """
 import json
@@ -25,35 +30,65 @@ def _candidates():
         yield Path(env).expanduser()
     yield AGENT_ROOT / "agent_config.json"
     yield Path("~/.config/automated-test-agent/agent_config.json").expanduser()
+    yield EXAMPLE_FILE
+
+
+@lru_cache(maxsize=1)
+def config_file() -> Path:
+    for path in _candidates():
+        if path.exists():
+            return path.resolve()
+    raise FileNotFoundError("No agent_config.json found and the example file is missing")
 
 
 @lru_cache(maxsize=1)
 def load() -> dict:
-    for path in _candidates():
-        if path.exists():
-            return json.loads(path.read_text())
-    # Fall back to the example so imports and --help still work
-    return json.loads(EXAMPLE_FILE.read_text())
+    return json.loads(config_file().read_text())
+
+
+def _resolve(value: str, base: Path) -> Path:
+    p = Path(os.path.expandvars(value)).expanduser()
+    return p if p.is_absolute() else (base / p).resolve()
+
+
+def _paths() -> dict:
+    return load().get("paths", {})
 
 
 def repo_root() -> Path:
-    return Path(load()["paths"]["repo_root"]).expanduser()
+    return _resolve(_paths()["repo_root"], config_file().parent)
+
+
+def repo_path(value: str) -> Path:
+    """Resolve a path from the config relative to the repository root."""
+    return _resolve(value, repo_root())
 
 
 def test_module_root() -> Path:
-    return repo_root() / load()["paths"]["test_module"]
+    return repo_path(_paths().get("test_module", "."))
 
 
 def features_root() -> Path:
-    return test_module_root() / load()["paths"].get("features_dir", "src/test/resources/features")
+    return test_module_root() / _paths().get("features_dir", "src/test/resources/features")
 
 
 def java_root() -> Path:
-    return test_module_root() / load()["paths"].get("java_dir", "src/test/java")
+    return test_module_root() / _paths().get("java_dir", "src/test/java")
 
 
 def base_package() -> str:
-    return load()["paths"].get("base_package", "com.example.tests")
+    return _paths().get("base_package", "com.example.tests")
+
+
+def skills_dir() -> Path:
+    value = _paths().get("skills_dir")
+    return repo_path(value) if value else AGENT_ROOT / "skills"
+
+
+def design_docs_dir() -> Path | None:
+    """Design documents for the planned RAG stage (not used by the pipeline yet)."""
+    value = _paths().get("design_docs_dir")
+    return repo_path(value) if value else None
 
 
 def modules() -> dict:
@@ -65,16 +100,42 @@ def default_module() -> str:
     return cfg.get("default_module") or next(iter(modules()), "")
 
 
+def shared_modules() -> list:
+    """Modules whose steps are reusable from every other module (e.g. common assertions)."""
+    return load().get("shared_modules", [])
+
+
+def step_style() -> str:
+    """'cucumber-expressions' ({int}, {string}) or 'regex' ((\\d+), \"(.+?)\")."""
+    return load().get("step_style", "cucumber-expressions")
+
+
 def trackers() -> list:
-    return load().get("trackers", [])
+    return [t for t in load().get("trackers", []) if t.get("enabled", True)]
 
 
 def github_repo() -> str:
     return os.environ.get("GITHUB_REPO", "").strip() or load().get("github", {}).get("repo", "")
 
 
+def github_token() -> str:
+    """GitHub token: $GITHUB_TOKEN, then the env var named in github.token_env."""
+    token = os.environ.get("GITHUB_TOKEN", "").strip()
+    if token:
+        return token
+    env_name = load().get("github", {}).get("token_env")
+    return os.environ.get(env_name, "").strip() if env_name else ""
+
+
 def llm() -> dict:
-    return {"model": "gpt-4o", "persona": "a senior QA automation engineer", **load().get("llm", {})}
+    return {
+        "provider": "copilot",
+        "model": "gpt-4o",
+        "persona": "a senior QA automation engineer",
+        "temperature": 0.2,
+        "max_tokens": 3000,
+        **load().get("llm", {}),
+    }
 
 
 def stepdef_template() -> dict:

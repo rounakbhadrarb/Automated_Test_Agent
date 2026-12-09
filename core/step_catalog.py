@@ -15,24 +15,26 @@ import sys
 from pathlib import Path
 
 from core import config
+from core.validator import extract_step_patterns
 
 CATALOG_FILE = Path(__file__).parent.parent / "step_catalog.json"
 
-STEP_PATTERN = re.compile(
-    r'@(?:Given|When|Then|And)\s*\(\s*"([^"]+)"\s*\)',
-    re.MULTILINE
-)
 CLASS_PATTERN = re.compile(r'class\s+(\w+)')
 PACKAGE_PATTERN = re.compile(r'^package\s+([\w.]+)\s*;', re.MULTILINE)
 
 
 def _module_for_package(package: str) -> str:
     """Map a Java package to a configured module (falls back to the segment after base_package)."""
-    for name, info in config.modules().items():
-        pkg = info.get("java_package", "")
-        root = pkg.rsplit(".stepdefinitions", 1)[0]
-        if pkg and (package == pkg or package.startswith(root + ".") or package == root):
+    configured = {name: info.get("java_package", "") for name, info in config.modules().items()}
+    for name, pkg in configured.items():
+        if pkg and (package == pkg or package.startswith(pkg + ".")):
             return name
+    # Layout <module>.stepdefinitions: also accept sibling packages of the same module
+    for name, pkg in configured.items():
+        if pkg.endswith(".stepdefinitions"):
+            root = pkg[: -len(".stepdefinitions")]
+            if root != config.base_package() and (package == root or package.startswith(root + ".")):
+                return name
     base = config.base_package()
     if package.startswith(base + "."):
         return package[len(base) + 1:].split(".")[0]
@@ -64,7 +66,7 @@ class StepCatalog:
             class_name = cls_match.group(1) if cls_match else java_file.stem
             package = pkg_match.group(1) if pkg_match else "?"
 
-            steps = STEP_PATTERN.findall(content)
+            steps = extract_step_patterns(content)
             if steps:
                 catalog[class_name] = {
                     "file": str(java_file.relative_to(base)),
@@ -81,11 +83,14 @@ class StepCatalog:
             json.dump(self._data, f, indent=2)
         print(f"  Catalog saved → {CATALOG_FILE}")
 
-    def get_module_steps(self, module: str) -> list[str]:
-        """Return all step regexes for a given module."""
+    def get_module_steps(self, module: str, include_shared: bool = False) -> list[str]:
+        """Return all step patterns for a module (optionally plus the shared modules' steps)."""
+        wanted = {module.lower()}
+        if include_shared:
+            wanted |= {m.lower() for m in config.shared_modules()}
         steps = []
         for cls, info in self._data.items():
-            if info.get("module", "").lower() == module.lower():
+            if info.get("module", "").lower() in wanted:
                 steps.extend(info.get("steps", []))
         return steps
 

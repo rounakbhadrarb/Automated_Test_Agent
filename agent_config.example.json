@@ -1,95 +1,153 @@
 {
   "paths": {
-    "repo_root": "~/work/my-product",
-    "test_module": "tests/acceptance-tests",
+    "repo_root": "../Demo_framework",
+    "test_module": ".",
     "features_dir": "src/test/resources/features",
     "java_dir": "src/test/java",
-    "base_package": "com.example.tests"
+    "base_package": "com.demo.framework.stepdefinitions",
+    "skills_dir": ".agent/skills",
+    "design_docs_dir": "docs/design"
   },
 
   "github": {
-    "repo": "your-org/your-repo"
+    "repo": "rounakbhadrarb/Demo_framework",
+    "token_env": "GITHUB_TOKEN"
   },
 
   "llm": {
+    "provider": "copilot",
     "model": "gpt-4o",
-    "persona": "a senior QA automation engineer"
+    "persona": "a senior QA automation engineer",
+    "temperature": 0.2,
+    "max_tokens": 3000
+  },
+
+  "step_style": "cucumber-expressions",
+
+  "verify": {
+    "command": "./gradlew test -Dtags=@{story_id} --console=plain -q",
+    "results_glob": "build/test-results/test/*.xml",
+    "timeout": 900
   },
 
   "trackers": [
     {
-      "name": "Story tracker",
+      "name": "Local story file",
+      "type": "json",
+      "path": ".agent/stories.json",
+      "id_pattern": "^STORY-\\d+$",
+      "category": "Automated Test",
+      "open_statuses": ["Ready", "In Progress"]
+    },
+    {
+      "name": "GitHub Issues",
+      "type": "github_issues",
+      "repo": "rounakbhadrarb/Demo_framework",
+      "label": "automated-test",
+      "coverage_label": "tests-generated",
+      "id_pattern": "^(GH-|#)\\d+$"
+    },
+    {
+      "name": "Jira",
+      "type": "jira",
+      "enabled": false,
+      "base_url": "https://your-site.atlassian.net",
+      "email_env": "JIRA_EMAIL",
+      "token_env": "JIRA_API_TOKEN",
+      "id_pattern": "^[A-Z][A-Z0-9]+-\\d+$",
+      "jql": "labels = \"automated-test\" AND statusCategory != Done ORDER BY created DESC",
+      "search_path": "/rest/api/2/search/jql",
+      "coverage_label": "tests-generated",
+      "fields": {
+        "acceptance_criteria": "",
+        "story_points": ""
+      }
+    },
+    {
+      "name": "Tracker via MCP",
+      "type": "mcp",
+      "enabled": false,
       "url": "https://tracker-mcp.example.com",
       "id_pattern": "^US-\\d+$",
-      "get_story": {
-        "tool": "get_user_story",
-        "id_argument": "storyId",
-        "result_list_key": "results"
-      },
+      "get_story": { "tool": "get_user_story", "id_argument": "storyId", "result_list_key": "results" },
       "fields": {
-        "name": "Name",
-        "description": "Description",
-        "status": "Status",
-        "category": "Category",
-        "priority": "Priority",
-        "story_points": "StoryPoints",
-        "acceptance_criteria": "AcceptanceCriteria",
-        "acceptance_criteria_item_key": "Criteria"
+        "name": "Name", "description": "Description", "status": "Status",
+        "acceptance_criteria": "AcceptanceCriteria", "acceptance_criteria_item_key": "Criteria"
       },
       "search": {
-        "tool": "search_user_stories",
-        "arguments": {
-          "category": "Automated Test",
-          "pageSize": 50
-        },
-        "result_list_key": "data",
-        "id_field": "ID",
-        "coverage_field": "TestCoverage",
+        "tool": "search_user_stories", "arguments": { "category": "Automated Test" },
+        "result_list_key": "data", "id_field": "ID", "coverage_field": "TestCoverage",
         "open_statuses": ["Ready", "Planned"]
-      }
+      },
+      "write_back": { "tool": "add_story_comment", "arguments": { "storyId": "{story_id}", "text": "{comment}" } }
     }
   ],
 
-  "default_module": "orders",
+  "default_module": "products",
+  "shared_modules": ["common"],
 
   "modules": {
-    "orders": {
-      "description": "Order creation, update, cancellation and order-history APIs.",
-      "keywords": ["order", "checkout", "cart", "cancel order"],
-      "module_dir": "orders",
-      "java_package": "com.example.tests.orders.stepdefinitions",
-      "default_feature": "src/test/resources/features/orders/Orders.feature",
-      "default_stepdef": "src/test/java/com/example/tests/orders/stepdefinitions/OrdersStepDef.java",
-      "util_file": "src/test/java/com/example/tests/orders/util/OrdersApiHelper.java",
-      "variants": [
-        {
-          "keywords": ["refund", "return"],
-          "feature": "src/test/resources/features/orders/Refunds.feature",
-          "stepdef": "src/test/java/com/example/tests/orders/stepdefinitions/RefundsStepDef.java"
-        }
-      ]
+    "common": {
+      "description": "Generic response assertions shared by every module (status code, message, fields).",
+      "keywords": [],
+      "module_dir": "common",
+      "java_package": "com.demo.framework.stepdefinitions.common",
+      "default_feature": "",
+      "default_stepdef": "src/test/java/com/demo/framework/stepdefinitions/common/CommonStepDef.java"
     },
-    "payments": {
-      "description": "Payment authorisation, capture, failures and retries.",
-      "keywords": ["payment", "invoice", "capture", "authorisation", "authorization"],
-      "module_dir": "payments",
-      "java_package": "com.example.tests.payments.stepdefinitions",
-      "default_feature": "src/test/resources/features/payments/Payments.feature",
-      "default_stepdef": "src/test/java/com/example/tests/payments/stepdefinitions/PaymentsStepDef.java",
-      "util_file": "src/test/java/com/example/tests/payments/util/PaymentsApiHelper.java"
+    "products": {
+      "description": "Product catalogue: look-up by id, search, paging, categories, add/update/delete products.",
+      "keywords": ["product", "catalogue", "catalog", "category", "merchandiser"],
+      "module_dir": "products",
+      "java_package": "com.demo.framework.stepdefinitions.products",
+      "default_feature": "src/test/resources/features/products/products.feature",
+      "default_stepdef": "src/test/java/com/demo/framework/stepdefinitions/products/ProductsStepDef.java"
+    },
+    "carts": {
+      "description": "Shopping carts: cart totals, creating, updating and deleting carts.",
+      "keywords": ["cart", "basket", "checkout"],
+      "module_dir": "carts",
+      "java_package": "com.demo.framework.stepdefinitions.carts",
+      "default_feature": "src/test/resources/features/carts/carts.feature",
+      "default_stepdef": "src/test/java/com/demo/framework/stepdefinitions/carts/CartsStepDef.java"
+    },
+    "auth": {
+      "description": "Authentication: login, access tokens, refresh tokens, current-user profile.",
+      "keywords": ["login", "log in", "sign in", "signed-in", "token", "session", "password"],
+      "module_dir": "auth",
+      "java_package": "com.demo.framework.stepdefinitions.auth",
+      "default_feature": "src/test/resources/features/auth/auth.feature",
+      "default_stepdef": "src/test/java/com/demo/framework/stepdefinitions/auth/AuthStepDef.java"
+    },
+    "users": {
+      "description": "User directory: look up, search and filter registered users (no tests yet).",
+      "keywords": ["user directory", "look up customers", "support agent", "users"],
+      "module_dir": "users",
+      "java_package": "com.demo.framework.stepdefinitions.users",
+      "default_feature": "src/test/resources/features/users/users.feature",
+      "default_stepdef": "src/test/java/com/demo/framework/stepdefinitions/users/UsersStepDef.java"
     }
   },
 
   "stepdef_template": {
     "header": "",
     "imports": [
+      "import com.demo.framework.context.TestContext;",
       "import io.cucumber.java.en.Given;",
-      "import io.cucumber.java.en.When;",
       "import io.cucumber.java.en.Then;",
-      "import io.cucumber.java.en.And;",
-      "import org.junit.Assert;"
+      "import io.cucumber.java.en.When;",
+      "import java.util.List;",
+      "import java.util.Map;",
+      "import static org.assertj.core.api.Assertions.assertThat;"
     ],
     "class_annotations": [],
-    "base_class": ""
+    "base_class": "",
+    "class_body_prefix": [
+      "    private final TestContext context;",
+      "",
+      "    public {class_name}(TestContext context) {",
+      "        this.context = context;",
+      "    }"
+    ]
   }
 }

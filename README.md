@@ -1,142 +1,214 @@
 # Automated Test Agent
 
 An LLM-based agent that turns an Agile user story into review-ready Cucumber BDD tests (a
-`.feature` file plus Java step definitions) and raises a GitHub pull request, all in one
-command.
+`.feature` file plus Java step definitions), optionally runs them, raises a GitHub pull
+request and writes the result back to the story — all in one command.
 
-It is built to fit into an **existing** test suite: before generating anything it indexes
-the steps the suite already has, reuses them where the behaviour matches, and writes new
-Java only for the steps that are genuinely new.
+It is designed to fit an **existing** test suite: before generating anything it indexes the
+steps the suite already has, reuses them where the behaviour matches, and writes new Java only
+for the steps that are genuinely new.
 
-> Developed as part of an M.Tech (AI & ML) dissertation.
+> Developed as part of an M.Tech (AI & ML) dissertation, BITS Pilani WILP.
+
+The reference target is **[Demo_framework](https://github.com/rounakbhadrarb/Demo_framework)**,
+a small Cucumber + REST Assured suite for the public [DummyJSON](https://dummyjson.com) API
+(products, carts, auth, users). It carries everything the agent needs: demo stories, module
+skill files and design documents.
 
 ---
 
 ## Pipeline
 
 ```
-Story ID (e.g. US-12345)
+Story ID (STORY-101, GH-3, PROJ-42 ...)
       │
       ▼
-[1] Story intake         ← Agile tracker over MCP (configurable)
-[2] Module classification← keyword rules → LLM fallback
-[3] Target resolution    ← APPEND to an existing feature/StepDef or CREATE new ones
-[4] Step catalogue       ← index of existing @Given/@When/@Then steps
-[5] Design-context RAG   ← (planned) retrieve design-doc passages with citations
-[6] Scenario generation  ← LLM + module skill file + existing steps
-[7] Step generation      ← Java methods only for unmatched steps
-[8] Validation           ← step coverage, duplicates, brace balance, story tags
-[9] Write + pull request ← files written locally, then branch → commit → PR
-[10] Story write-back    ← (planned) PR link and sources posted to the story
+ [1] Story intake          ← local JSON file / GitHub Issues / Jira / any tracker over MCP
+ [2] Module classification ← keyword rules → LLM fallback
+ [3] Target resolution     ← APPEND to an existing feature + StepDef, or CREATE new ones
+ [4] Step catalogue        ← index of every existing @Given/@When/@Then (shared steps included)
+ [5] Scenario generation   ← LLM + module skill file + existing step wording
+ [6] Step generation       ← Java methods only for steps that no existing method matches
+ [7] Validation            ← dedup, step coverage (Cucumber expressions + regex), brace
+                             balance, story tags; one LLM self-repair pass for uncovered steps
+ [8] Write                 ← files written in the target repo (+ optional --verify test run)
+ [9] Pull request          ← branch → commit → push → PR with story link and run command
+[10] Story write-back      ← comment / label / coverage field on the source story
 ```
 
-Stages 1–4 and 6–9 are implemented. Stages 5 and 10 are on the roadmap below.
+**Planned (dissertation future work):** a design-document RAG stage before scenario generation
+that retrieves relevant passages from `docs/design/` (endpoints, field names, status codes,
+error messages) and adds them, with citations, to the prompt next to the skill file.
 
 ---
 
-## Requirements
+## Quick start (demo)
+
+```bash
+mkdir demo && cd demo
+git clone https://github.com/rounakbhadrarb/Automated_Test_Agent.git
+git clone https://github.com/rounakbhadrarb/Demo_framework.git
+
+cd Automated_Test_Agent
+python3 agent.py --list                                   # stories from every enabled tracker
+python3 agent.py --story STORY-101 --dry-run              # preview only
+python3 agent.py --story STORY-101 --no-pr --verify       # write files + run the new scenarios
+
+cd ../Demo_framework
+./gradlew test -Dtags="@STORY-101"                        # run them again yourself
+git checkout -q . && git clean -fdq && git clean -fqX -- '*.bak'   # reset
+```
+
+With no `agent_config.json` present the agent uses `agent_config.example.json`, which already
+points to `../Demo_framework`. Copy it to `agent_config.json` to customise.
+
+### Requirements
 
 | Requirement | Details |
 |-------------|---------|
-| Python | 3.10+ |
-| LLM access | GitHub Copilot sign-in (the agent reads the Copilot OAuth token from `~/.copilot/config.json`) |
-| Story tracker | An Agile tool that exposes stories through an MCP server |
-| GitHub | Token with `repo` scope for the repository that holds the tests |
-
-The CLI uses only the Python standard library. The MCP server additionally needs
-`pip install -r requirements.txt`.
+| Python 3.10+ | The CLI and `core/` use the standard library only |
+| Java 17 | To compile and run the target suite (`--verify`) |
+| LLM access | GitHub Copilot by default — see *Switching the LLM* |
+| `GITHUB_TOKEN` | Only for PRs and GitHub Issues write-back (scopes: `repo`) |
+| `mcp` package | Only for `mcp_server.py` (`pip install -r requirements.txt`) |
 
 ---
 
-## Setup
+## Command line
 
-```bash
-git clone https://github.com/rounakbhadrarb/Automated_Test_Agent.git
-cd Automated_Test_Agent
+| Command | What it does |
+|---------|--------------|
+| `--list` | List stories from every enabled tracker (✅ = tests already generated) |
+| `--story ID` | Run the pipeline for one story |
+| `--auto [--limit N]` | Process open stories that have no test coverage yet |
+| `--module NAME` | Skip classification and force a module |
+| `--dry-run` | Generate and validate only — no files, PR or story update |
+| `--no-pr` | Write files locally, do not raise a PR |
+| `--no-story-update` | Do not write back to the story |
+| `--verify` | Run the story's scenarios after writing (`verify.command`) and report pass/fail in the summary, PR body and story comment |
+| `--quiet` | Do not print the generated content |
 
-cp agent_config.example.json agent_config.json   # then edit it
-export GITHUB_TOKEN=<token with repo scope>       # optional — falls back to the Copilot token
+---
+
+## Configuration (`agent_config.json`)
+
+Everything project-specific lives in one JSON file. Lookup order: `$AGENT_CONFIG` →
+`./agent_config.json` → `~/.config/automated-test-agent/agent_config.json` →
+`agent_config.example.json`. `paths.repo_root` is resolved relative to the config file; all
+other paths are relative to `repo_root`.
+
+| Section | Purpose |
+|---------|---------|
+| `paths` | Target repo, test source root, features root, `skills_dir`, `design_docs_dir` |
+| `llm` | Provider and model (see below) |
+| `trackers` | Where stories come from (see below) |
+| `github` | Repo for pull requests and the token environment variable |
+| `modules` | Per module: keywords, default feature/StepDef paths, Java package |
+| `shared_modules` | Modules whose steps are visible to every module (e.g. `common`) |
+| `step_style` | `cucumber-expressions` or `regex` |
+| `stepdef_template` | Header, imports and constructor used when a new StepDef class is created |
+| `verify` | Command run by `--verify` (`{story_id}` placeholder) and JUnit XML location |
+
+### Switching the LLM
+
+Change one block — every LLM call in the agent goes through `core/llm.py`:
+
+```json
+"llm": { "provider": "copilot", "model": "gpt-4o", "temperature": 0.2 }
 ```
 
-### `agent_config.json`
+| `provider` | Credentials | Notes |
+|------------|-------------|-------|
+| `copilot` | `COPILOT_TOKEN`, else the token saved by the GitHub Copilot CLI login | Default |
+| `github_models` | `GITHUB_TOKEN` | e.g. `"model": "openai/gpt-4o-mini"` |
+| `openai` | `OPENAI_API_KEY` | |
+| `gemini` | `GEMINI_API_KEY` | OpenAI-compatible endpoint |
+| `ollama` | none | Local model, e.g. `"model": "llama3.1"` |
+| `openai_compatible` | `LLM_API_KEY` (optional) | Set `base_url` |
 
-| Section | What it controls |
-|---------|------------------|
-| `paths` | Local repository root, test-module folder, feature/Java folders, base Java package |
-| `github.repo` | `owner/repo` where pull requests are raised (or set `GITHUB_REPO`) |
-| `llm` | Model name and the persona used in prompts |
-| `trackers` | MCP endpoint, story-ID pattern, tool names and field mapping for each Agile tracker |
-| `modules` | Each test module: keywords, description, default feature/StepDef files, helper class, variants |
-| `stepdef_template` | Licence header, default imports, class annotations and base class for new StepDef files |
+Optional keys: `api_key_env`, `base_url`, `max_tokens`, `timeout`, `persona`.
 
-The config file is looked up at `$AGENT_CONFIG`, then `./agent_config.json`, then
-`~/.config/automated-test-agent/agent_config.json`. It is git-ignored.
+### Story trackers
 
-### Skill files
+`trackers` is a list; the first entry whose `id_pattern` matches the story ID handles it, and
+`--list` / `--auto` read all of them. Set `"enabled": false` to switch one off.
 
-For every module, add `skills/<module>.md` describing its paths, imports, helper classes,
-common steps and worked examples. Start from [`skills/example.md`](skills/example.md).
-Real skill files are git-ignored because they describe your own codebase.
+| `type` | Story ID | Covered when | Write-back |
+|--------|----------|--------------|------------|
+| `json` | `STORY-101` | `TestCoverage` field set | Updates the story in the JSON file |
+| `github_issues` | `GH-3` / `#3` | Issue has `coverage_label` | Comment + label |
+| `jira` | `SHOP-42` | Issue has `coverage_label` | Comment + label |
+| `mcp` | any | `search.coverage_field` set | Optional `write_back` tool |
 
-### Step catalogue
+Acceptance criteria are read from an *Acceptance Criteria* section in the description
+(bullets, numbered lists, checkboxes) or from a dedicated field.
+
+**Moving to Jira** needs no code change — set `"enabled": true` on the `jira` entry, fill in
+`base_url`, and export the credentials:
 
 ```bash
-python3 -m core.step_catalog --refresh    # scans *StepDef*.java → step_catalog.json
+export JIRA_EMAIL=you@example.com JIRA_API_TOKEN=...      # Jira Cloud (Basic auth)
+# or: "token_env": "JIRA_PAT" with no email_env           # Jira Data Center (Bearer PAT)
+```
+
+Optional: `fields.acceptance_criteria` (custom field ID), `jql`, and `search_path`
+(`/rest/api/2/search/jql` on Jira Cloud, `/rest/api/2/search` on older servers).
+
+### Skill files and design documents
+
+* **Skill files** (`skills_dir`, one `<module>.md` per module) describe how tests are written:
+  helpers, step wording, code examples. Shared-module skills are merged in automatically.
+  See `skills/example.md` for a template.
+* **Design documents** (`design_docs_dir`) describe what the system does: endpoints, fields,
+  status codes, messages. They are the corpus for the planned RAG stage.
+
+---
+
+## MCP server
+
+`mcp_server.py` exposes the agent to MCP clients (GitHub Copilot CLI, VS Code, Claude):
+`list_stories`, `get_story_details`, `classify_story_module`, `generate_tests`,
+`refresh_step_catalog`, `auto_discover`.
+
+```json
+{
+  "mcpServers": {
+    "automated-test-agent": {
+      "command": "python3",
+      "args": ["-u", "/path/to/Automated_Test_Agent/mcp_server.py"]
+    }
+  }
+}
 ```
 
 ---
 
-## Usage
-
-### CLI
-
-```bash
-python3 agent.py --story US-12345 --dry-run     # preview, nothing written
-python3 agent.py --story US-12345 --no-pr       # write files locally only
-python3 agent.py --story US-12345               # write files and raise a PR
-python3 agent.py --story US-12345 --module orders
-python3 agent.py --list                         # list testing stories
-python3 agent.py --auto --limit 3               # process stories without test coverage
-```
-
-### MCP server (IDE chat)
-
-Copy `.mcp.example.json` to `.mcp.json`, fix the path, and restart your MCP client.
-Tools exposed: `list_stories`, `generate_tests`, `get_story_details`,
-`classify_story_module`, `refresh_step_catalog`, `auto_discover`.
-
----
-
-## Project structure
+## Project layout
 
 ```
-agent.py                 CLI orchestrator
-mcp_server.py            MCP server wrapping the same pipeline
+agent.py                  CLI and pipeline orchestration
+mcp_server.py             MCP tool server
+agent_config.example.json Demo configuration (targets ../Demo_framework)
 core/
-  config.py              loads agent_config.json
-  story_fetcher.py       MCP client for the Agile tracker
-  module_classifier.py   keyword → LLM module classification
-  feature_resolver.py    APPEND vs CREATE target resolution
-  step_catalog.py        index of existing step definitions
-  generator.py           LLM prompts for scenarios, step methods and imports
-  validator.py           coverage / duplicate / syntax checks
-  writer.py              writes .feature and StepDef files (with .bak backups)
-  pr_creator.py          GitHub REST API: branch, commit, pull request
-skills/example.md        template for per-module skill files
-agent_config.example.json
+  config.py               configuration loader
+  llm.py                  single LLM switch
+  story_fetcher.py        trackers: json / github_issues / jira / mcp, write-back
+  module_classifier.py    keyword + LLM module classification
+  feature_resolver.py     APPEND vs CREATE target selection
+  step_catalog.py         index of existing step definitions
+  generator.py            prompt construction for scenarios, methods and imports
+  validator.py            step matching, dedup and validation
+  writer.py               feature/StepDef writers
+  verifier.py             optional test run (--verify)
+  pr_creator.py           branch, commit, push and pull request
+skills/example.md         skill file template
 ```
 
 ---
 
 ## Roadmap
 
-- **Design-context RAG (Stage 5)** — heading-aware chunking of design documents and
-  architecture notes, a hybrid BM25 + dense-embedding index filtered by module, rank
-  fusion, and top-k passages with source citations added to the generation prompt next
-  to the skill file.
-- **Story write-back (Stage 10)** — post the PR link, generated scenarios and cited
-  sources back to the originating story.
-- **Evaluation** — a labelled set of historical stories and an A/B comparison of
-  skill-only vs. skill + RAG context (step-reuse ratio, first-pass validation rate,
-  acceptance-criteria coverage, reviewer edits).
-- Compile gate and a self-correction loop that feeds test failures back to the LLM.
+- [x] Pluggable trackers and LLM providers
+- [x] Story write-back (stage 10) and optional verification run
+- [ ] Design-document RAG with citations in the PR body
+- [ ] A/B evaluation: skill-only vs skill + RAG (pass rate, uncovered steps, review edits)

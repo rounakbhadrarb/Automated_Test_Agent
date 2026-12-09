@@ -55,7 +55,20 @@ def resolve(module: str, story_text: str = "", story_id: str = "") -> dict:
             "story_id": story_id,
         }
 
-    # File doesn't exist yet → CREATE mode within the module
+    # Module configured but its files do not exist yet → CREATE them at the configured paths
+    if not feature_path.exists() and not stepdef_path.exists():
+        return {
+            "mode": "create",
+            "feature_file": str(feature_path),
+            "stepdef_class": stepdef_path.stem,
+            "stepdef_file": str(stepdef_path),
+            "util_file": None,
+            "java_package": info["java_package"],
+            "module_dir": info["module_dir"],
+            "story_id": story_id,
+        }
+
+    # Only one of the two files exists → create a story-specific pair beside them
     return _create_new(module, story_id, info)
 
 
