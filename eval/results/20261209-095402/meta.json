@@ -1,0 +1,32 @@
+{
+  "repo": "/home/bhadr/scripts/Demo_framework",
+  "base": "451792081e0f6b60f98d7e15676d899706674f5d",
+  "llm": "copilot / gpt-4o",
+  "embeddings": "copilot/text-embedding-3-small",
+  "index": "73 chunks from 23 documents",
+  "stories": [
+    "STORY-101",
+    "STORY-102",
+    "STORY-103",
+    "STORY-104",
+    "GH-1",
+    "GH-2",
+    "STORY-105",
+    "STORY-106",
+    "STORY-107",
+    "STORY-108",
+    "STORY-109",
+    "STORY-110"
+  ],
+  "configs": "skill_only,skill_rag",
+  "runs": 1,
+  "rag": {
+    "candidates": 20,
+    "rrf_k": 60,
+    "top_k": 6,
+    "token_budget": 1800,
+    "max_per_section": 2,
+    "dense_weight": 1.0,
+    "bm25_weight": 1.0
+  }
+}

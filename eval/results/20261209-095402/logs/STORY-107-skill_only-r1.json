@@ -1,0 +1,91 @@
+{
+  "ok": true,
+  "story_id": "STORY-107",
+  "story_name": "Shopper can start a new cart",
+  "module": "carts",
+  "mode": "append",
+  "scenarios": 5,
+  "pr_url": null,
+  "story_url": "stories.json#STORY-107",
+  "feature_file": "/home/bhadr/.cache/ata-eval/worktree/src/test/resources/features/carts/carts.feature",
+  "stepdef_file": "/home/bhadr/.cache/ata-eval/worktree/src/test/java/com/demo/framework/stepdefinitions/carts/CartsStepDef.java",
+  "story_updated": false,
+  "verification": {
+    "ok": false,
+    "ran": true,
+    "passed": [
+      "Shopping carts - Creating a cart with no products returns status 400 with message products can not be empty"
+    ],
+    "failed": [
+      {
+        "name": "Shopping carts - Creating a cart for user 1 with a valid product returns status 201 and the new cart id 209",
+        "message": "org.opentest4j.AssertionFailedError: [HTTP status. Body: <!DOCTYPE html>"
+      },
+      {
+        "name": "Shopping carts - Creating a cart with product 1 x2 and the unknown product 99999 returns status 201 with 1 product and quantity 2",
+        "message": "org.opentest4j.AssertionFailedError: [HTTP status. Body: <!DOCTYPE html>"
+      },
+      {
+        "name": "Shopping carts - Creating a cart without a user returns status 400 with message User id is required",
+        "message": "java.lang.NullPointerException"
+      },
+      {
+        "name": "Shopping carts - Updating cart 1 with product 1 x1 without merging leaves exactly 1 product in the cart",
+        "message": "io.restassured.path.json.exception.JsonPathException: Failed to parse the JSON document"
+      }
+    ],
+    "summary": "1/5 scenarios passed"
+  },
+  "validation": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "uncovered_steps": [],
+    "duplicate_steps": [],
+    "stats": {
+      "scenarios": 5,
+      "gherkin_steps": 16,
+      "new_methods": 1,
+      "covered": 16
+    }
+  },
+  "design_sources": [],
+  "rag": {
+    "mode": "off",
+    "passages": [],
+    "cited": [],
+    "warnings": []
+  },
+  "metrics": {
+    "timings": {
+      "rag": 0.0,
+      "scenarios": 3.48,
+      "java": 3.77,
+      "validate": 0.02,
+      "verify": 9.35
+    },
+    "llm": {
+      "calls": 3,
+      "prompt_tokens": 3266,
+      "completion_tokens": 873,
+      "prompt_chars": 13323
+    },
+    "citations": {
+      "citations": 0,
+      "valid": 0,
+      "validity": null
+    },
+    "first_pass_ok": true,
+    "uncovered_before_repair": 0,
+    "duplicates_before_repair": 0,
+    "reuse": {
+      "steps": 16,
+      "reused": 13,
+      "ratio": 0.812
+    },
+    "repaired": false,
+    "validation_ok": true,
+    "seconds": 18.82
+  },
+  "gherkin": "@STORY-107 @positive\nScenario: Creating a cart for user 1 with a valid product returns status 201 and the new cart id 209\n  Given user 1 submits the cart with the following products:\n    | productId | quantity |\n    | 1         | 1        |\n  Then the response status code should be 201\n  And the response field \"id\" should be \"209\"\n\n@STORY-107 @positive\nScenario: Creating a cart with product 1 x2 and the unknown product 99999 returns status 201 with 1 product and quantity 2\n  Given user 1 submits the cart with the following products:\n    | productId | quantity |\n    | 1         | 2        |\n    | 99999     | 1        |\n  Then the response status code should be 201\n  And the cart should contain 1 distinct products and 2 items in total\n\n@STORY-107 @negative\nScenario: Creating a cart without a user returns status 400 with message User id is required\n  Given the cart is submitted without a user\n  Then the response status code should be 400\n  And the response message should be \"User id is required\"\n\n@STORY-107 @negative\nScenario: Creating a cart with no products returns status 400 with message products can not be empty\n  Given an empty cart\n  When user 1 submits the cart\n  Then the response status code should be 400\n  And the response message should be \"products can not be empty\"\n\n@STORY-107 @positive\nScenario: Updating cart 1 with product 1 x1 without merging leaves exactly 1 product in the cart\n  Given a cart with the following products:\n    | productId | quantity |\n    | 2         | 3        |\n  When user 1 submits the cart with the following products:\n    | productId | quantity |\n    | 1         | 1        |\n  Then the cart should contain 1 distinct products and 1 items in total"
+}

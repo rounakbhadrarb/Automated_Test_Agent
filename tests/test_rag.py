@@ -97,7 +97,7 @@ class TempProject(unittest.TestCase):
 
 class ChunkerTests(unittest.TestCase):
     def test_sections_breadcrumbs_and_lines(self):
-        chunks = chunker.chunk_markdown(CARTS_DOC, "docs/design/carts-api.md", module="carts")
+        chunks = chunker.chunk_markdown(CARTS_DOC, "docs/design/carts-api.md", module="carts", min_tokens=0)
         self.assertEqual([c.section for c in chunks], ["Carts API › Purpose", "Carts API › Endpoints"])
         table = chunks[1]
         self.assertEqual(table.kind, "table")
@@ -110,6 +110,14 @@ class ChunkerTests(unittest.TestCase):
         self.assertFalse(any("not a heading" in c.section for c in chunks))
         self.assertTrue(any("curl /products/search" in c.text for c in chunks))
         self.assertEqual(chunks[0].lines[0], 7)        # line numbers count the front matter
+
+    def test_tiny_section_is_merged_into_the_next(self):
+        doc = "# Title\n\nOwner: team\n\n## Rules\nThe first real rule of the design is written here in full.\n"
+        chunks = chunker.chunk_markdown(doc, "t.md")
+        self.assertEqual(len(chunks), 1)
+        self.assertEqual(chunks[0].section, "Title › Rules")
+        self.assertTrue(chunks[0].text.startswith("Owner: team"))
+        self.assertEqual(chunks[0].lines, (3, 6))
 
     def test_large_table_split_repeats_header(self):
         rows = "\n".join(f"| op{i} | `GET /thing/{i}` | 200 | some long description number {i} |" for i in range(60))
@@ -190,6 +198,12 @@ class IndexAndRetrievalTests(TempProject):
         stats = rag_index.RagIndex().load().refresh()
         self.assertEqual(stats["changed_files"], 1)
         self.assertEqual(stats["embedded_chunks"], 1)                     # only the new section
+
+        with mock.patch.dict(config.RAG_DEFAULTS["chunk"], {"min_tokens": 0}):   # chunking change → re-chunk all
+            stats = rag_index.RagIndex().load().refresh()
+        self.assertEqual(stats["changed_files"], 3)
+        # Purpose/Endpoints and Errors/Paging are no longer merged → 4 new texts; the rest reuse their vectors
+        self.assertEqual(stats["embedded_chunks"], 4)
 
     def test_embedding_failure_falls_back_to_bm25(self):
         self.embed_patch.stop()

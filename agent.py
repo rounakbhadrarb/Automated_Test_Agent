@@ -230,7 +230,7 @@ def run_story(story_id: str, force_module: str = None,
         metrics["seconds"] = round(time.time() - run_started, 2)
         return {"ok": False, "error": "Validation failed", "story_id": story_id, "module": module,
                 "validation": validation, "rag": design.to_dict(), "metrics": metrics,
-                "scenarios": scenarios_text.count("Scenario:")}
+                "scenarios": scenarios_text.count("Scenario:"), "gherkin": scenarios_text}
 
     # ── STEP 9: Write to codebase, verify, raise PR ────────────────────
     print(f"\n[9/10] Writing to codebase{'  [DRY RUN]' if dry_run else ''}...")
@@ -395,6 +395,7 @@ def run_story(story_id: str, force_module: str = None,
         "design_sources": design_sources,
         "rag": design.to_dict(),
         "metrics": metrics,
+        "gherkin": scenarios_text,
     }
 
 

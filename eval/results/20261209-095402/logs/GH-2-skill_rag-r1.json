@@ -1,0 +1,179 @@
+{
+  "ok": true,
+  "story_id": "GH-2",
+  "story_name": "Merchandiser can add a new product",
+  "module": "products",
+  "mode": "append",
+  "scenarios": 5,
+  "pr_url": null,
+  "story_url": "https://github.com/rounakbhadrarb/Demo_framework/issues/2",
+  "feature_file": "/home/bhadr/.cache/ata-eval/worktree/src/test/resources/features/products/products.feature",
+  "stepdef_file": "/home/bhadr/.cache/ata-eval/worktree/src/test/java/com/demo/framework/stepdefinitions/products/ProductsStepDef.java",
+  "story_updated": false,
+  "verification": {
+    "ok": false,
+    "ran": true,
+    "passed": [
+      "Product catalogue - Adding a product with a title and price returns status 201",
+      "Product catalogue - The response echoes the submitted title and price",
+      "Product catalogue - The new product is given id 195"
+    ],
+    "failed": [
+      {
+        "name": "Product catalogue - Adding a product without a title returns an error",
+        "message": "org.opentest4j.AssertionFailedError: [HTTP status. Body: {\"id\":195,\"price\":29.99}] "
+      },
+      {
+        "name": "Product catalogue - Adding a product with a negative price returns an error",
+        "message": "org.opentest4j.AssertionFailedError: [HTTP status. Body: {\"id\":195,\"title\":\"Wireless Mouse\",\"price\":-10}] "
+      }
+    ],
+    "summary": "3/5 scenarios passed"
+  },
+  "validation": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "uncovered_steps": [],
+    "duplicate_steps": [],
+    "stats": {
+      "scenarios": 5,
+      "gherkin_steps": 18,
+      "new_methods": 3,
+      "covered": 18
+    }
+  },
+  "design_sources": [
+    {
+      "label": "D3",
+      "doc": "docs/design/products-api.md",
+      "section": "Endpoints",
+      "lines": [
+        13,
+        22
+      ],
+      "score": 0.1119,
+      "id": "docs/design/products-api.md#endpoints#0"
+    }
+  ],
+  "rag": {
+    "mode": "hybrid",
+    "passages": [
+      {
+        "label": "D1",
+        "doc": "docs/design/content/posts-api.md",
+        "section": "Post record",
+        "lines": [
+          3,
+          11
+        ],
+        "score": 0.1163,
+        "id": "docs/design/content/posts-api.md#post-record#0"
+      },
+      {
+        "label": "D2",
+        "doc": "docs/design/products-api.md",
+        "section": "Product record (main fields)",
+        "lines": [
+          8,
+          9
+        ],
+        "score": 0.1219,
+        "id": "docs/design/products-api.md#product-record-main-fields#0"
+      },
+      {
+        "label": "D3",
+        "doc": "docs/design/products-api.md",
+        "section": "Endpoints",
+        "lines": [
+          13,
+          22
+        ],
+        "score": 0.1119,
+        "id": "docs/design/products-api.md#endpoints#0"
+      },
+      {
+        "label": "D4",
+        "doc": "docs/design/products-api.md",
+        "section": "Business rules worth testing",
+        "lines": [
+          25,
+          29
+        ],
+        "score": 0.1209,
+        "id": "docs/design/products-api.md#business-rules-worth-testing#0"
+      },
+      {
+        "label": "D5",
+        "doc": "docs/design/products/catalogue-query-options.md",
+        "section": "Sorting",
+        "lines": [
+          12,
+          22
+        ],
+        "score": 0.1199,
+        "id": "docs/design/products/catalogue-query-options.md#sorting#0"
+      },
+      {
+        "label": "D6",
+        "doc": "docs/design/products/catalogue-query-options.md",
+        "section": "Field selection",
+        "lines": [
+          25,
+          27
+        ],
+        "score": 0.1063,
+        "id": "docs/design/products/catalogue-query-options.md#field-selection#0"
+      }
+    ],
+    "cited": [
+      "D3"
+    ],
+    "warnings": [],
+    "index": {
+      "documents": 23,
+      "chunks": 73,
+      "changed_files": 0,
+      "removed_files": 0,
+      "embedded_chunks": 0,
+      "vectors": 73,
+      "seconds": 0.0
+    },
+    "index_path": "/home/bhadr/scripts/Automated_Test_Agent/cache/rag_index-worktree-f1c3ec63.json",
+    "queries": 4,
+    "seconds": 2.25,
+    "tokens": 762
+  },
+  "metrics": {
+    "timings": {
+      "rag": 2.25,
+      "scenarios": 3.35,
+      "java": 3.24,
+      "validate": 0.01,
+      "verify": 9.73
+    },
+    "llm": {
+      "calls": 3,
+      "prompt_tokens": 5618,
+      "completion_tokens": 579,
+      "prompt_chars": 22327
+    },
+    "citations": {
+      "citations": 5,
+      "valid": 5,
+      "validity": 1.0
+    },
+    "first_pass_ok": true,
+    "uncovered_before_repair": 0,
+    "duplicates_before_repair": 0,
+    "reuse": {
+      "steps": 18,
+      "reused": 8,
+      "ratio": 0.444
+    },
+    "repaired": false,
+    "validation_ok": true,
+    "seconds": 21.26
+  },
+  "gherkin": "```gherkin\n# Source: docs/design/products-api.md \u203a Endpoints\n@GH-2 @positive\nScenario: Adding a product with a title and price returns status 201\n  Given I have a new product with title \"Wireless Mouse\" and price 29.99\n  When I add the product to the catalogue\n  Then the response status code should be 201\n\n# Source: docs/design/products-api.md \u203a Endpoints\n@GH-2 @positive\nScenario: The response echoes the submitted title and price\n  Given I have a new product with title \"Wireless Mouse\" and price 29.99\n  When I add the product to the catalogue\n  Then the response field \"title\" should be \"Wireless Mouse\"\n  And the response field \"price\" should be 29.99\n\n# Source: docs/design/products-api.md \u203a Endpoints\n@GH-2 @positive\nScenario: The new product is given id 195\n  Given I have a new product with title \"Wireless Mouse\" and price 29.99\n  When I add the product to the catalogue\n  Then the response field \"id\" should be 195\n\n# Source: docs/design/products-api.md \u203a Endpoints\n@GH-2 @negative\nScenario: Adding a product without a title returns an error\n  Given I have a new product with no title and price 29.99\n  When I add the product to the catalogue\n  Then the response status code should be 400\n  And the response message should be \"Title is required\"\n\n# Source: docs/design/products-api.md \u203a Endpoints\n@GH-2 @negative\nScenario: Adding a product with a negative price returns an error\n  Given I have a new product with title \"Wireless Mouse\" and price -10.00\n  When I add the product to the catalogue\n  Then the response status code should be 400\n  And the response message should be \"Price must be a positive value\"\n```"
+}

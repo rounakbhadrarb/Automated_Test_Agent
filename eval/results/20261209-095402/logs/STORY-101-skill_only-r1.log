@@ -1,0 +1,95 @@
+
+============================================================
+🔍 Automated Test Agent — Processing: STORY-101
+============================================================
+
+[1/10] Fetching story STORY-101...
+  Tracker : Local story file (json)
+  LLM     : copilot / gpt-4o
+  ✅ Shopper can browse products by category
+  ACs: 3
+
+[2/10] Classifying module...
+  Module (keyword match): products
+
+[3/10] Resolving feature file for module 'products'...
+  Mode     : APPEND to existing
+  Feature  : products.feature
+  StepDef  : ProductsStepDef.java
+
+[4/10] Loading step catalog...
+  Catalog saved → /home/bhadr/scripts/Automated_Test_Agent/step_catalog.json
+  Reusable steps for products (incl. shared): 15 · whole suite: 28
+
+[5/10] Retrieving design context...
+  Skipped (--no-rag) — skill files only
+
+[6/10] Generating Gherkin scenarios...
+  Generated 3 scenarios
+
+@STORY-101 @positive
+  Scenario: Verify the category list contains the slug "smartphones"
+    When I search products for "categories"
+    Then the response list "categories" should not be empty
+    And the response list "categories" should contain 1 items
+    And the response field "categories[0].slug" should be "smartphones"
+
+  @STORY-101 @positive
+  Scenario: Verify requesting the "smartphones" category returns 16 products
+    When I search products for "smartphones"
+    Then the response status code should be 200
+    And the response list "products" should contain 16 items
+    And every returned product should belong to category "smartphones"
+
+  @STORY-101 @negative
+  Scenario: Verify requesting an unknown category returns status 200 with an empty product list
+    When I search products for "unknown-category"
+    Then the response status code should be 200
+    And the response list "products" should contain 0 items
+
+[7/10] Generating Java step methods...
+  Generated 1 step methods
+
+@Then("every returned product should belong to category {string}")
+public void every_returned_product_should_belong_to_category(String category) {
+    List<String> categories = context.response().jsonPath().getList("products.category");
+    assertThat(categories).isNotEmpty().allMatch(category::equals);
+}
+
+[8/10] Validating...
+  1 step(s) have no Java method — asking the LLM to repair...
+
+==================================================
+Validation: ✅ PASS
+  Scenarios  : 3
+  Steps      : 11
+  New methods: 2
+  Coverage   : 11/11
+==================================================
+
+[9/10] Writing to codebase...
+  ✅ Feature: +3 scenarios → products.feature
+  ✅ StepDef: +2 methods → ProductsStepDef.java
+
+[9/10] Running the generated scenarios (@STORY-101)...
+  ⚠ 1/3 scenarios passed
+    ✗ Product catalogue - Verify the category list contains the slug "smartphones"
+      java.lang.AssertionError: 
+    ✗ Product catalogue - Verify requesting the "smartphones" category returns 16 products
+      java.lang.AssertionError: 
+
+[9/10] Skipping PR (--no-pr)
+
+[10/10] Skipping story update (--no-story-update)
+
+============================================================
+✅ Done: STORY-101 — Shopper can browse products by category
+   Module   : products
+   Mode     : append
+   Scenarios: 3
+   PR       : (not raised)
+   Verified : 1/3 scenarios passed
+============================================================
+
+
+--- stderr ---

@@ -27,18 +27,19 @@ Story ID (STORY-101, GH-3, PROJ-42 ...)
  [2] Module classification ← keyword rules → LLM fallback
  [3] Target resolution     ← APPEND to an existing feature + StepDef, or CREATE new ones
  [4] Step catalogue        ← index of every existing @Given/@When/@Then (shared steps included)
- [5] Scenario generation   ← LLM + module skill file + existing step wording
- [6] Step generation       ← Java methods only for steps that no existing method matches
- [7] Validation            ← dedup, step coverage (Cucumber expressions + regex), brace
-                             balance, story tags; one LLM self-repair pass for uncovered steps
- [8] Write                 ← files written in the target repo (+ optional --verify test run)
- [9] Pull request          ← branch → commit → push → PR with story link and run command
+ [5] Design-doc retrieval  ← RAG: hybrid BM25 + embedding search over docs/design/, top passages
+                             labelled D1..Dn (skipped with --no-rag)
+ [6] Scenario generation   ← LLM + module skill file + existing step wording + design context;
+                             "# Sources: D1" comments rewritten to "# Source: <doc> › <section>"
+ [7] Step generation       ← Java methods only for steps that no existing method matches
+ [8] Validation            ← dedup, step coverage (Cucumber expressions + regex), brace
+                             balance, story tags, unknown citations; one LLM self-repair pass
+ [9] Write, verify, PR     ← files written in the target repo, optional --verify test run,
+                             branch → commit → push → PR with story link and design sources
 [10] Story write-back      ← comment / label / coverage field on the source story
 ```
 
-**Planned (dissertation future work):** a design-document RAG stage before scenario generation
-that retrieves relevant passages from `docs/design/` (endpoints, field names, status codes,
-error messages) and adds them, with citations, to the prompt next to the skill file.
+The full design (HLD + LLD) is in [docs/DESIGN.md](docs/DESIGN.md).
 
 ---
 
@@ -86,6 +87,9 @@ points to `../Demo_framework`. Copy it to `agent_config.json` to customise.
 | `--no-pr` | Write files locally, do not raise a PR |
 | `--no-story-update` | Do not write back to the story |
 | `--verify` | Run the story's scenarios after writing (`verify.command`) and report pass/fail in the summary, PR body and story comment |
+| `--no-rag` | Skip stage 5 — skill files only (the evaluation baseline) |
+| `--rag-debug` | Print the retrieved passages and the exact DESIGN CONTEXT block sent to the LLM |
+| `--json-out FILE` | Write the run result (files, validation, verification, RAG passages, metrics) as JSON |
 | `--quiet` | Do not print the generated content |
 
 ---
@@ -108,6 +112,7 @@ other paths are relative to `repo_root`.
 | `step_style` | `cucumber-expressions` or `regex` |
 | `stepdef_template` | Header, imports and constructor used when a new StepDef class is created |
 | `verify` | Command run by `--verify` (`{story_id}` placeholder) and JUnit XML location |
+| `rag` | Design-document retrieval: sources, chunking, retrieval weights, embedding model (optional) |
 
 ### Switching the LLM
 
@@ -160,15 +165,57 @@ Optional: `fields.acceptance_criteria` (custom field ID), `jql`, and `search_pat
   helpers, step wording, code examples. Shared-module skills are merged in automatically.
   See `skills/example.md` for a template.
 * **Design documents** (`design_docs_dir`) describe what the system does: endpoints, fields,
-  status codes, messages. They are the corpus for the planned RAG stage.
+  status codes, messages, decisions. They are the corpus of the RAG stage.
+
+### Design-document RAG (stage 5)
+
+```
+docs/design/**/*.md ──chunk by heading──► chunks ──► BM25 index + embeddings (cached, incremental)
+story title + each AC ──► queries ──► BM25 top-20 + cosine top-20 per query ──► RRF fusion
+   ──► module filter, diversity, de-dup, token budget ──► top 6 passages [D1..D6] ──► prompts
+```
+
+* **Chunking** — one chunk per heading section (`#`–`###`); large tables are split by rows with
+  the header repeated; tiny sections (< `min_tokens`) are merged into the next one. Each chunk
+  keeps its document, heading breadcrumb and line range.
+* **Index** — `cache/rag_index-<repo>-<hash>.json`. Every run refreshes it: only files whose
+  SHA-256 changed are re-chunked and only new chunk texts are embedded. Changing the embedding
+  model or the chunk settings triggers a rebuild automatically.
+* **Module filter** — a document belongs to a module through `rag.module_map`, a front-matter
+  `module:` line, or a file/folder name that matches a module (`carts/`, `auth-api.md`); other
+  documents are shared and always eligible.
+* **Embeddings** — `rag.embeddings.provider` (`copilot` default, `openai`, `github_models`,
+  `ollama`, `openai_compatible`, or `none` for BM25 only). If the provider fails, the stage
+  falls back to BM25 and the run continues.
+* **Traceability** — cited passages become `# Source:` comments in the feature file, a
+  *Design sources* section with line links in the PR body and a line in the story comment.
+
+```bash
+python3 -m core.rag.index --refresh --stats          # build / update the index
+python3 -m core.rag.index --list                     # every chunk with module and line range
+python3 -m core.rag.retriever "cart total" --module carts   # ad-hoc search
+python3 agent.py --story STORY-107 --dry-run --rag-debug    # see what the LLM receives
+```
+
+`rag` settings (all optional — defaults shown in `core/config.py`):
+
+```json
+"rag": {
+  "enabled": true,
+  "sources": ["docs/design/**/*.md", "**/AGENTS.md"],
+  "chunk":      { "target_tokens": 350, "max_tokens": 600, "overlap_tokens": 50, "min_tokens": 25 },
+  "retrieval":  { "top_k": 6, "token_budget": 1800, "candidates": 20, "rrf_k": 60, "max_per_section": 2 },
+  "embeddings": { "provider": "copilot", "model": "text-embedding-3-small" }
+}
+```
 
 ---
 
 ## MCP server
 
 `mcp_server.py` exposes the agent to MCP clients (GitHub Copilot CLI, VS Code, Claude):
-`list_stories`, `get_story_details`, `classify_story_module`, `generate_tests`,
-`refresh_step_catalog`, `auto_discover`.
+`list_stories`, `get_story_details`, `classify_story_module`, `generate_tests` (`use_rag`),
+`search_design_docs`, `refresh_step_catalog`, `auto_discover`.
 
 ```json
 {
@@ -201,8 +248,59 @@ core/
   writer.py               feature/StepDef writers
   verifier.py             optional test run (--verify)
   pr_creator.py           branch, commit, push and pull request
+  rag/
+    chunker.py            heading-aware Markdown chunking
+    bm25.py               tokenizer + BM25 Okapi
+    embeddings.py         embedding client (uses the llm provider settings)
+    index.py              cached, incremental index (CLI: --refresh / --rebuild / --stats / --list)
+    retriever.py          multi-query hybrid retrieval, RRF, packing (CLI for ad-hoc queries)
+    context.py            prompt block, citations, PR / story source lines
+eval/
+  dataset.json            12 stories with hand-labelled relevant design sections
+  run_eval.py             retrieval ablation + skill-only vs skill+RAG generation runs
+  results/<timestamp>/    runs.jsonl, summary.csv, report.md, logs
+tests/test_rag.py         unit tests for the RAG stage (python3 -m unittest discover -s tests)
 skills/example.md         skill file template
+docs/DESIGN.md            high-level and low-level design
 ```
+
+---
+
+## Evaluation
+
+```bash
+python3 eval/run_eval.py --retrieval-only                         # retrieval ablation (seconds)
+python3 eval/run_eval.py --configs skill_only,skill_rag --runs 3  # full A/B with --verify
+```
+
+Each generation run happens in a detached worktree of Demo_framework (`~/.cache/ata-eval/worktree`)
+that is reset to the same commit first; nothing is pushed and the main checkout is untouched.
+Results land in `eval/results/<timestamp>/` (`report.md`, `summary.csv`, `runs.jsonl`, logs).
+`GITHUB_TOKEN` is needed for the two GitHub-issue stories.
+
+**Pilot run** ([eval/results/20261209-095402](eval/results/20261209-095402/report.md) — 12 stories,
+1 run per config, gpt-4o via Copilot, 23 design documents / 73 chunks):
+
+| Retrieval (hand-labelled gold) | P@3 | R@6 | MRR |
+|---|---|---|---|
+| BM25 only | 0.556 | 0.710 | 1.0 |
+| Dense only | 0.695 | 0.847 | 1.0 |
+| Hybrid (used) | 0.611 | 0.852 | 1.0 |
+
+| Generation | skill only | skill + RAG |
+|---|---|---|
+| Scenarios passing against the live API | 27 / 63 (42.9 %) | **46 / 63 (73.0 %)** |
+| AC coverage (LLM judge) | 92.7 % | 96.4 % |
+| First-pass validation | 58.3 % | 66.7 % |
+| Compile success | 11 / 12 | 11 / 12 |
+| Citation validity | — | 100 % (9.9 citations per story) |
+| Prompt tokens / story | 3,817 | 6,085 |
+| Time / story | 19.1 s | 21.7 s |
+
+Without design context the model guesses endpoints and values (several scenarios hit
+non-existent URLs); with it, the remaining failures are mostly assertion logic in the generated
+Java. One story (STORY-109) failed to compile in both configurations because the import step
+guessed a wrong package. This is a single pilot run; `--runs 3` is planned for the final report.
 
 ---
 
@@ -210,5 +308,7 @@ skills/example.md         skill file template
 
 - [x] Pluggable trackers and LLM providers
 - [x] Story write-back (stage 10) and optional verification run
-- [ ] Design-document RAG with citations in the PR body
-- [ ] A/B evaluation: skill-only vs skill + RAG (pass rate, uncovered steps, review edits)
+- [x] Design-document RAG with citations in the feature file, PR body and story
+- [x] Evaluation harness: retrieval ablation + skill-only vs skill + RAG A/B
+- [ ] Repeated runs (`--runs 3`) and reviewer edit-effort study for the final report
+- [ ] Resolve project imports from the source tree instead of asking the LLM

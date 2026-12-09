@@ -4,8 +4,8 @@
 |---|---|
 | Project | Automated Test Agent: a retrieval-augmented, LLM-driven agent for generating BDD tests from user stories |
 | Author | Rounak Bhadra (2024AC05102), M.Tech AI & ML, BITS Pilani WILP |
-| Version | 1.0 — design for the RAG stage (stage 5), December 2026 |
-| Status | Stages 1–4 and 6–10 implemented; stage 5 (design-document RAG) and the evaluation harness designed here |
+| Version | 1.1 — RAG stage (stage 5) and evaluation harness implemented, December 2026 |
+| Status | All ten stages implemented (`core/rag/`, `eval/`); pilot evaluation recorded in `eval/results/` |
 
 ---
 
@@ -127,7 +127,7 @@ cache/                         NEW, git-ignored: rag_index.json
   "sources": ["docs/design/**/*.md", "**/AGENTS.md"],
   "exclude": ["build/**", ".gradle/**"],
   "module_map": { "docs/design/00-overview.md": "*" },
-  "chunk": { "target_tokens": 350, "max_tokens": 600, "overlap_tokens": 50 },
+  "chunk": { "target_tokens": 350, "max_tokens": 600, "overlap_tokens": 50, "min_tokens": 25 },
   "retrieval": { "candidates": 20, "rrf_k": 60, "top_k": 6, "token_budget": 1800,
                  "max_per_section": 2, "dense_weight": 1.0, "bm25_weight": 1.0 },
   "embeddings": { "provider": "copilot", "model": "text-embedding-3-small", "batch_size": 64 }
@@ -194,6 +194,10 @@ The BM25 statistics are rebuilt in memory on load (cheap) instead of being store
      table and code chunks do not overlap.
 5. Each chunk's indexed text is `"<doc title> › <section breadcrumb>\n<text>"`, so the heading words
    take part in matching.
+6. A section shorter than `min_tokens` (e.g. an "Owner / Status" line or a one-sentence "Purpose")
+   that has no table or code is not emitted on its own: its text is carried into the first chunk of
+   the next section, which keeps that section's heading. This avoids tiny chunks that match many
+   queries on heading words alone. The last section of a file is always emitted.
 
 ## B5. Indexing (`index.py`)
 
@@ -208,6 +212,7 @@ refresh():
   vectors += embed(missing texts) in batches        # skipped when provider == none / fails
   drop vectors no longer referenced
   if embedding_model changed: re-embed everything
+  if chunk settings changed: re-chunk every file   # vectors are still reused by chunk SHA
   save()
 ```
 
@@ -292,15 +297,31 @@ adds a `Design sources:` line. Both satisfy the traceability objective of the ou
 
 ## B9. Evaluation harness (`eval/`)
 
-**Dataset** `eval/dataset.json`: about 12 stories across products, carts, auth and users (the 6
-existing ones plus 6 new ones written for evaluation). For each story the relevant design sections
-are labelled by hand (`doc` + `section`) as retrieval ground truth.
+**Corpus.** `Demo_framework/docs/design/` holds 23 documents (73 chunks): the four module API
+documents and the overview, eight deeper documents per module (catalogue query options, product
+detail contract, cart lifecycle, user relations and filters, user administration, protected
+resources), three ADRs, non-functional requirements, a glossary, a testing strategy, release
+notes, and five documents for resources that are out of test scope (posts, comments, todos,
+recipes, quotes). The out-of-scope documents act as realistic distractors. Every fact was checked
+against the live DummyJSON API.
+
+**Dataset** `eval/dataset.json`: 12 stories across products, carts, auth and users — the 6
+existing ones (STORY-101…104, GH-1, GH-2) plus STORY-105…110, whose acceptance criteria rely on
+facts that appear only in the design documents, not in the skill files. For each story the
+relevant sections are labelled by hand as `<doc>#<heading slug>`; a retrieved chunk is relevant
+when its id starts with one of them.
 
 **Runs.** `python3 eval/run_eval.py --configs skill_only,skill_rag --runs 3`:
 
-* each run happens in a fresh `git worktree` of Demo_framework (no shared state, nothing pushed);
-* `--no-pr --no-story-update --verify`; temperature as configured;
-* raw results go to `eval/results/<timestamp>/runs.jsonl`, a summary to `summary.csv` and `report.md`.
+* every run uses one detached `git worktree` of Demo_framework that is reset (`reset --hard`,
+  `clean -fd`) to the same base commit first, so runs share no state and nothing is pushed;
+  ignored build outputs are kept only to speed up Gradle;
+* the agent is pointed at the worktree with `AGENT_REPO_ROOT` and run with
+  `--no-pr --no-story-update --verify --json-out`; temperature as configured;
+* configs alternate per story so that API or model drift affects both equally;
+* raw results go to `eval/results/<timestamp>/runs.jsonl` (plus `retrieval.jsonl` and per-run
+  logs), a summary to `summary.csv` and `report.md`; `--retrieval-only`, `--stories`,
+  `--no-judge` and `--report DIR` support partial runs.
 
 **Retrieval metrics** (no LLM generation needed, also run as an ablation BM25-only / dense-only / hybrid):
 
@@ -319,7 +340,7 @@ are labelled by hand (`doc` + `section`) as retrieval ground truth.
 | First-pass validation | runs that validate without the self-repair pass |
 | Hallucinated steps | steps without a Java method before repair |
 | Step-reuse ratio | Gherkin steps matched by existing methods ÷ all steps |
-| AC coverage | ACs addressed by at least one scenario (LLM-as-judge with a fixed rubric, spot-checked by hand) |
+| AC coverage | ACs addressed by at least one scenario (LLM-as-judge with a fixed rubric — the AC's action is performed **and** its expected status/value/message is checked — spot-checked by hand) |
 | Citation validity | cited labels that were actually provided ÷ all citations |
 | Time and tokens per story | wall-clock and prompt size |
 

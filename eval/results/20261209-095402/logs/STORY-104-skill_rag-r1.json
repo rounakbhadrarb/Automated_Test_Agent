@@ -1,0 +1,222 @@
+{
+  "ok": true,
+  "story_id": "STORY-104",
+  "story_name": "Support agent can look up customers in the user directory",
+  "module": "users",
+  "mode": "create",
+  "scenarios": 7,
+  "pr_url": null,
+  "story_url": "stories.json#STORY-104",
+  "feature_file": "/home/bhadr/.cache/ata-eval/worktree/src/test/resources/features/users/users.feature",
+  "stepdef_file": "/home/bhadr/.cache/ata-eval/worktree/src/test/java/com/demo/framework/stepdefinitions/users/UsersStepDef.java",
+  "story_updated": false,
+  "verification": {
+    "ok": true,
+    "ran": true,
+    "passed": [
+      "Support agent can look up customers in the user directory - Requesting user 2 returns Michael Williams",
+      "Support agent can look up customers in the user directory - Requesting user 999999 returns status 404 with message User with id '999999' not found",
+      "Support agent can look up customers in the user directory - Requesting user abc returns status 400 with message Invalid user id 'abc'",
+      "Support agent can look up customers in the user directory - Searching users for \"emily\" returns 2 users",
+      "Support agent can look up customers in the user directory - Filtering users by hair.color \"Brown\" returns only users with brown hair",
+      "Support agent can look up customers in the user directory - Requesting user 0 returns status 404 with message User with id '0' not found",
+      "Support agent can look up customers in the user directory - Searching users for a non-matching query returns an empty list"
+    ],
+    "failed": [],
+    "summary": "7/7 scenarios passed"
+  },
+  "validation": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "uncovered_steps": [],
+    "duplicate_steps": [],
+    "stats": {
+      "scenarios": 7,
+      "gherkin_steps": 23,
+      "new_methods": 4,
+      "covered": 23
+    }
+  },
+  "design_sources": [
+    {
+      "label": "D1",
+      "doc": "docs/design/users-api.md",
+      "section": "Endpoints",
+      "lines": [
+        12,
+        17
+      ],
+      "score": 0.187,
+      "id": "docs/design/users-api.md#endpoints#0"
+    },
+    {
+      "label": "D2",
+      "doc": "docs/design/users-api.md",
+      "section": "Reference data",
+      "lines": [
+        20,
+        21
+      ],
+      "score": 0.169,
+      "id": "docs/design/users-api.md#reference-data#0"
+    },
+    {
+      "label": "D3",
+      "doc": "docs/design/users/user-administration.md",
+      "section": "Operations",
+      "lines": [
+        11,
+        15
+      ],
+      "score": 0.1797,
+      "id": "docs/design/users/user-administration.md#operations#0"
+    },
+    {
+      "label": "D4",
+      "doc": "docs/design/users/user-administration.md",
+      "section": "Validation differences to remember",
+      "lines": [
+        18,
+        19
+      ],
+      "score": 0.1749,
+      "id": "docs/design/users/user-administration.md#validation-differences-to-remember#0"
+    },
+    {
+      "label": "D5",
+      "doc": "docs/design/users/user-relations-and-filters.md",
+      "section": "Nested collections",
+      "lines": [
+        11,
+        17
+      ],
+      "score": 0.1735,
+      "id": "docs/design/users/user-relations-and-filters.md#nested-collections#0"
+    }
+  ],
+  "rag": {
+    "mode": "hybrid",
+    "passages": [
+      {
+        "label": "D1",
+        "doc": "docs/design/users-api.md",
+        "section": "Endpoints",
+        "lines": [
+          12,
+          17
+        ],
+        "score": 0.187,
+        "id": "docs/design/users-api.md#endpoints#0"
+      },
+      {
+        "label": "D2",
+        "doc": "docs/design/users-api.md",
+        "section": "Reference data",
+        "lines": [
+          20,
+          21
+        ],
+        "score": 0.169,
+        "id": "docs/design/users-api.md#reference-data#0"
+      },
+      {
+        "label": "D3",
+        "doc": "docs/design/users/user-administration.md",
+        "section": "Operations",
+        "lines": [
+          11,
+          15
+        ],
+        "score": 0.1797,
+        "id": "docs/design/users/user-administration.md#operations#0"
+      },
+      {
+        "label": "D4",
+        "doc": "docs/design/users/user-administration.md",
+        "section": "Validation differences to remember",
+        "lines": [
+          18,
+          19
+        ],
+        "score": 0.1749,
+        "id": "docs/design/users/user-administration.md#validation-differences-to-remember#0"
+      },
+      {
+        "label": "D5",
+        "doc": "docs/design/users/user-relations-and-filters.md",
+        "section": "Nested collections",
+        "lines": [
+          11,
+          17
+        ],
+        "score": 0.1735,
+        "id": "docs/design/users/user-relations-and-filters.md#nested-collections#0"
+      },
+      {
+        "label": "D6",
+        "doc": "docs/design/users/user-relations-and-filters.md",
+        "section": "Sorting and search",
+        "lines": [
+          30,
+          32
+        ],
+        "score": 0.1801,
+        "id": "docs/design/users/user-relations-and-filters.md#sorting-and-search#0"
+      }
+    ],
+    "cited": [
+      "D1",
+      "D2",
+      "D3",
+      "D4",
+      "D5"
+    ],
+    "warnings": [],
+    "index": {
+      "documents": 23,
+      "chunks": 73,
+      "changed_files": 0,
+      "removed_files": 0,
+      "embedded_chunks": 0,
+      "vectors": 73,
+      "seconds": 0.01
+    },
+    "index_path": "/home/bhadr/scripts/Automated_Test_Agent/cache/rag_index-worktree-f1c3ec63.json",
+    "queries": 6,
+    "seconds": 2.51,
+    "tokens": 517
+  },
+  "metrics": {
+    "timings": {
+      "rag": 2.51,
+      "scenarios": 3.95,
+      "java": 2.71,
+      "validate": 2.27,
+      "verify": 10.47
+    },
+    "llm": {
+      "calls": 4,
+      "prompt_tokens": 7058,
+      "completion_tokens": 747,
+      "prompt_chars": 27330
+    },
+    "citations": {
+      "citations": 14,
+      "valid": 14,
+      "validity": 1.0
+    },
+    "first_pass_ok": false,
+    "uncovered_before_repair": 1,
+    "duplicates_before_repair": 0,
+    "reuse": {
+      "steps": 23,
+      "reused": 15,
+      "ratio": 0.652
+    },
+    "repaired": true,
+    "validation_ok": true,
+    "seconds": 23.81
+  },
+  "gherkin": "```gherkin\n# Source: docs/design/users-api.md \u203a Endpoints\n# Source: docs/design/users-api.md \u203a Reference data\n@STORY-104 @positive\nScenario: Requesting user 2 returns Michael Williams\n  When I request the user with id \"2\"\n  Then the response status code should be 200\n  And the response field \"firstName\" should be \"Michael\"\n  And the response field \"lastName\" should be \"Williams\"\n\n# Source: docs/design/users-api.md \u203a Endpoints\n# Source: docs/design/users/user-administration.md \u203a Operations\n@STORY-104 @negative\nScenario: Requesting user 999999 returns status 404 with message User with id '999999' not found\n  When I request the user with id \"999999\"\n  Then the response status code should be 404\n  And the response message should be \"User with id '999999' not found\"\n\n# Source: docs/design/users-api.md \u203a Endpoints\n# Source: docs/design/users/user-administration.md \u203a Validation differences to remember\n@STORY-104 @negative\nScenario: Requesting user abc returns status 400 with message Invalid user id 'abc'\n  When I request the user with id \"abc\"\n  Then the response status code should be 400\n  And the response message should be \"Invalid user id 'abc'\"\n\n# Source: docs/design/users-api.md \u203a Endpoints\n# Source: docs/design/users-api.md \u203a Reference data\n@STORY-104 @positive\nScenario: Searching users for \"emily\" returns 2 users\n  When I search for users with query \"emily\"\n  Then the response status code should be 200\n  And the response list \"users\" should contain 2 items\n\n# Source: docs/design/users-api.md \u203a Endpoints\n# Source: docs/design/users/user-relations-and-filters.md \u203a Nested collections\n@STORY-104 @positive\nScenario: Filtering users by hair.color \"Brown\" returns only users with brown hair\n  When I filter users by key \"hair.color\" and value \"Brown\"\n  Then the response status code should be 200\n  And the response list \"users\" should not be empty\n  And the response field \"users[0].hair.color\" should be \"Brown\"\n\n# Source: docs/design/users-api.md \u203a Endpoints\n# Source: docs/design/users/user-administration.md \u203a Validation differences to remember\n@STORY-104 @negative\nScenario: Requesting user 0 returns status 404 with message User with id '0' not found\n  When I request the user with id \"0\"\n  Then the response status code should be 404\n  And the response message should be \"User with id '0' not found\"\n\n# Source: docs/design/users-api.md \u203a Endpoints\n# Source: docs/design/users-api.md \u203a Reference data\n@STORY-104 @positive\nScenario: Searching users for a non-matching query returns an empty list\n  When I search for users with query \"nonexistent\"\n  Then the response status code should be 200\n  And the response list \"users\" should contain 0 items\n```"
+}

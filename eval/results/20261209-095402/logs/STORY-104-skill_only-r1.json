@@ -1,0 +1,89 @@
+{
+  "ok": true,
+  "story_id": "STORY-104",
+  "story_name": "Support agent can look up customers in the user directory",
+  "module": "users",
+  "mode": "create",
+  "scenarios": 6,
+  "pr_url": null,
+  "story_url": "stories.json#STORY-104",
+  "feature_file": "/home/bhadr/.cache/ata-eval/worktree/src/test/resources/features/users/users.feature",
+  "stepdef_file": "/home/bhadr/.cache/ata-eval/worktree/src/test/java/com/demo/framework/stepdefinitions/users/UsersStepDef.java",
+  "story_updated": false,
+  "verification": {
+    "ok": false,
+    "ran": true,
+    "passed": [
+      "Support agent can look up customers in the user directory - Requesting user 999999 returns status 404 with message User with id '999999' not found",
+      "Support agent can look up customers in the user directory - Requesting user abc returns status 400 with message Invalid user id 'abc'",
+      "Support agent can look up customers in the user directory - Filtering users by hair.color Brown returns only users with brown hair"
+    ],
+    "failed": [
+      {
+        "name": "Support agent can look up customers in the user directory - Requesting user 2 returns Michael Williams",
+        "message": "org.opentest4j.AssertionFailedError: "
+      },
+      {
+        "name": "Support agent can look up customers in the user directory - Searching users for emily returns 2 users",
+        "message": "java.lang.AssertionError: "
+      },
+      {
+        "name": "Support agent can look up customers in the user directory - Filtering users by an unsupported attribute returns status 400",
+        "message": "org.opentest4j.AssertionFailedError: [HTTP status. Body: {\"users\":[],\"total\":0,\"skip\":0,\"limit\":0}] "
+      }
+    ],
+    "summary": "3/6 scenarios passed"
+  },
+  "validation": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "uncovered_steps": [],
+    "duplicate_steps": [],
+    "stats": {
+      "scenarios": 6,
+      "gherkin_steps": 19,
+      "new_methods": 4,
+      "covered": 19
+    }
+  },
+  "design_sources": [],
+  "rag": {
+    "mode": "off",
+    "passages": [],
+    "cited": [],
+    "warnings": []
+  },
+  "metrics": {
+    "timings": {
+      "rag": 0.0,
+      "scenarios": 3.36,
+      "java": 2.56,
+      "validate": 2.07,
+      "verify": 9.32
+    },
+    "llm": {
+      "calls": 4,
+      "prompt_tokens": 4121,
+      "completion_tokens": 604,
+      "prompt_chars": 16904
+    },
+    "citations": {
+      "citations": 0,
+      "valid": 0,
+      "validity": null
+    },
+    "first_pass_ok": false,
+    "uncovered_before_repair": 1,
+    "duplicates_before_repair": 0,
+    "reuse": {
+      "steps": 19,
+      "reused": 12,
+      "ratio": 0.632
+    },
+    "repaired": true,
+    "validation_ok": true,
+    "seconds": 19.24
+  },
+  "gherkin": "@STORY-104 @positive\nScenario: Requesting user 2 returns Michael Williams\n  When I request the user with id \"2\"\n  Then the response status code should be 200\n  And the response field \"name\" should be \"Michael Williams\"\n\n@STORY-104 @negative\nScenario: Requesting user 999999 returns status 404 with message User with id '999999' not found\n  When I request the user with id \"999999\"\n  Then the response status code should be 404\n  And the response message should be \"User with id '999999' not found\"\n\n@STORY-104 @negative\nScenario: Requesting user abc returns status 400 with message Invalid user id 'abc'\n  When I request the user with id \"abc\"\n  Then the response status code should be 400\n  And the response message should be \"Invalid user id 'abc'\"\n\n@STORY-104 @positive\nScenario: Searching users for emily returns 2 users\n  When I search for users with name \"emily\"\n  Then the response status code should be 200\n  And the response list \"users\" should contain 2 items\n\n@STORY-104 @positive\nScenario: Filtering users by hair.color Brown returns only users with brown hair\n  When I filter users by \"hair.color\" with value \"Brown\"\n  Then the response status code should be 200\n  And the response list \"users\" should not be empty\n  And the response field \"users[0].hair.color\" should be \"Brown\"\n\n@STORY-104 @negative\nScenario: Filtering users by an unsupported attribute returns status 400\n  When I filter users by \"unsupported.attribute\" with value \"test\"\n  Then the response status code should be 400\n  And the response message should be \"Invalid filter attribute 'unsupported.attribute'\""
+}

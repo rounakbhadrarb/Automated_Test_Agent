@@ -1,0 +1,89 @@
+{
+  "ok": true,
+  "story_id": "STORY-106",
+  "story_name": "Business buyer sees the commercial details of a product",
+  "module": "products",
+  "mode": "append",
+  "scenarios": 4,
+  "pr_url": null,
+  "story_url": "stories.json#STORY-106",
+  "feature_file": "/home/bhadr/.cache/ata-eval/worktree/src/test/resources/features/products/products.feature",
+  "stepdef_file": "/home/bhadr/.cache/ata-eval/worktree/src/test/java/com/demo/framework/stepdefinitions/products/ProductsStepDef.java",
+  "story_updated": false,
+  "verification": {
+    "ok": false,
+    "ran": true,
+    "passed": [
+      "Product catalogue - Verify product 1 has minimum order quantity and return policy"
+    ],
+    "failed": [
+      {
+        "name": "Product catalogue - Verify product 1 has SKU and availability",
+        "message": "org.opentest4j.AssertionFailedError: "
+      },
+      {
+        "name": "Product catalogue - Verify product 2 has warranty and shipping promise",
+        "message": "org.opentest4j.AssertionFailedError: "
+      },
+      {
+        "name": "Product catalogue - Verify product 1 has 3 reviews with valid ratings",
+        "message": "java.lang.AssertionError: "
+      }
+    ],
+    "summary": "1/4 scenarios passed"
+  },
+  "validation": {
+    "ok": true,
+    "errors": [],
+    "warnings": [
+      "No @Given/@When/@Then annotations found in generated methods"
+    ],
+    "uncovered_steps": [],
+    "duplicate_steps": [],
+    "stats": {
+      "scenarios": 4,
+      "gherkin_steps": 14,
+      "new_methods": 0,
+      "covered": 14
+    }
+  },
+  "design_sources": [],
+  "rag": {
+    "mode": "off",
+    "passages": [],
+    "cited": [],
+    "warnings": []
+  },
+  "metrics": {
+    "timings": {
+      "rag": 0.0,
+      "scenarios": 3.04,
+      "java": 2.65,
+      "validate": 0.01,
+      "verify": 7.91
+    },
+    "llm": {
+      "calls": 3,
+      "prompt_tokens": 3133,
+      "completion_tokens": 478,
+      "prompt_chars": 12950
+    },
+    "citations": {
+      "citations": 0,
+      "valid": 0,
+      "validity": null
+    },
+    "first_pass_ok": true,
+    "uncovered_before_repair": 0,
+    "duplicates_before_repair": 0,
+    "reuse": {
+      "steps": 14,
+      "reused": 14,
+      "ratio": 1.0
+    },
+    "repaired": false,
+    "validation_ok": true,
+    "seconds": 15.91
+  },
+  "gherkin": "@STORY-106 @positive\nScenario: Verify product 1 has SKU and availability\n  When I request the product with id \"1\"\n  Then the response field \"sku\" should be \"BEA-ESS-ESS-001\"\n  And the response field \"availability\" should be \"In Stock\"\n\n@STORY-106 @positive\nScenario: Verify product 1 has minimum order quantity and return policy\n  When I request the product with id \"1\"\n  Then the response field \"minimumOrderQuantity\" should be 48\n  And the response field \"returnPolicy\" should be \"No return policy\"\n\n@STORY-106 @positive\nScenario: Verify product 2 has warranty and shipping promise\n  When I request the product with id \"2\"\n  Then the response field \"warranty\" should be \"1 year warranty\"\n  And the response field \"shippingPromise\" should be \"Ships in 2 weeks\"\n\n@STORY-106 @positive\nScenario: Verify product 1 has 3 reviews with valid ratings\n  When I request the product with id \"1\"\n  Then the response list \"reviews\" should contain 3 items\n  And every returned product should mention \"rating\"\n  And the response field \"reviews[0].rating\" should be true\n  And the response field \"reviews[1].rating\" should be true"
+}

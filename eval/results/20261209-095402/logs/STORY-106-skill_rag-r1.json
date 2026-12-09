@@ -1,0 +1,201 @@
+{
+  "ok": true,
+  "story_id": "STORY-106",
+  "story_name": "Business buyer sees the commercial details of a product",
+  "module": "products",
+  "mode": "append",
+  "scenarios": 4,
+  "pr_url": null,
+  "story_url": "stories.json#STORY-106",
+  "feature_file": "/home/bhadr/.cache/ata-eval/worktree/src/test/resources/features/products/products.feature",
+  "stepdef_file": "/home/bhadr/.cache/ata-eval/worktree/src/test/java/com/demo/framework/stepdefinitions/products/ProductsStepDef.java",
+  "story_updated": false,
+  "verification": {
+    "ok": false,
+    "ran": true,
+    "passed": [
+      "Product catalogue - Verify product 1 has SKU and availability status",
+      "Product catalogue - Verify product 1 has minimum order quantity and return policy",
+      "Product catalogue - Verify product 2 has warranty and shipping promise"
+    ],
+    "failed": [
+      {
+        "name": "Product catalogue - Verify product 1 has 3 reviews with valid ratings",
+        "message": "java.lang.AssertionError: "
+      }
+    ],
+    "summary": "3/4 scenarios passed"
+  },
+  "validation": {
+    "ok": true,
+    "errors": [],
+    "warnings": [
+      "No @Given/@When/@Then annotations found in generated methods"
+    ],
+    "uncovered_steps": [],
+    "duplicate_steps": [],
+    "stats": {
+      "scenarios": 4,
+      "gherkin_steps": 14,
+      "new_methods": 0,
+      "covered": 14
+    }
+  },
+  "design_sources": [
+    {
+      "label": "D1",
+      "doc": "docs/design/products-api.md",
+      "section": "Endpoints",
+      "lines": [
+        13,
+        22
+      ],
+      "score": 0.1757,
+      "id": "docs/design/products-api.md#endpoints#0"
+    },
+    {
+      "label": "D5",
+      "doc": "docs/design/products/product-detail-and-reviews.md",
+      "section": "Commercial fields",
+      "lines": [
+        11,
+        22
+      ],
+      "score": 0.193,
+      "id": "docs/design/products/product-detail-and-reviews.md#commercial-fields#0"
+    },
+    {
+      "label": "D6",
+      "doc": "docs/design/products/product-detail-and-reviews.md",
+      "section": "Reviews",
+      "lines": [
+        25,
+        27
+      ],
+      "score": 0.1661,
+      "id": "docs/design/products/product-detail-and-reviews.md#reviews#0"
+    }
+  ],
+  "rag": {
+    "mode": "hybrid",
+    "passages": [
+      {
+        "label": "D1",
+        "doc": "docs/design/products-api.md",
+        "section": "Endpoints",
+        "lines": [
+          13,
+          22
+        ],
+        "score": 0.1757,
+        "id": "docs/design/products-api.md#endpoints#0"
+      },
+      {
+        "label": "D2",
+        "doc": "docs/design/products-api.md",
+        "section": "Business rules worth testing",
+        "lines": [
+          25,
+          29
+        ],
+        "score": 0.1846,
+        "id": "docs/design/products-api.md#business-rules-worth-testing#0"
+      },
+      {
+        "label": "D3",
+        "doc": "docs/design/products/catalogue-query-options.md",
+        "section": "Sorting",
+        "lines": [
+          12,
+          22
+        ],
+        "score": 0.1763,
+        "id": "docs/design/products/catalogue-query-options.md#sorting#0"
+      },
+      {
+        "label": "D4",
+        "doc": "docs/design/products/product-detail-and-reviews.md",
+        "section": "Purpose",
+        "lines": [
+          3,
+          7
+        ],
+        "score": 0.1733,
+        "id": "docs/design/products/product-detail-and-reviews.md#purpose#0"
+      },
+      {
+        "label": "D5",
+        "doc": "docs/design/products/product-detail-and-reviews.md",
+        "section": "Commercial fields",
+        "lines": [
+          11,
+          22
+        ],
+        "score": 0.193,
+        "id": "docs/design/products/product-detail-and-reviews.md#commercial-fields#0"
+      },
+      {
+        "label": "D6",
+        "doc": "docs/design/products/product-detail-and-reviews.md",
+        "section": "Reviews",
+        "lines": [
+          25,
+          27
+        ],
+        "score": 0.1661,
+        "id": "docs/design/products/product-detail-and-reviews.md#reviews#0"
+      }
+    ],
+    "cited": [
+      "D1",
+      "D5",
+      "D6"
+    ],
+    "warnings": [],
+    "index": {
+      "documents": 23,
+      "chunks": 73,
+      "changed_files": 0,
+      "removed_files": 0,
+      "embedded_chunks": 0,
+      "vectors": 73,
+      "seconds": 0.01
+    },
+    "index_path": "/home/bhadr/scripts/Automated_Test_Agent/cache/rag_index-worktree-f1c3ec63.json",
+    "queries": 6,
+    "seconds": 2.82,
+    "tokens": 884
+  },
+  "metrics": {
+    "timings": {
+      "rag": 2.82,
+      "scenarios": 3.4,
+      "java": 4.66,
+      "validate": 0.01,
+      "verify": 7.58
+    },
+    "llm": {
+      "calls": 3,
+      "prompt_tokens": 5778,
+      "completion_tokens": 590,
+      "prompt_chars": 22779
+    },
+    "citations": {
+      "citations": 8,
+      "valid": 8,
+      "validity": 1.0
+    },
+    "first_pass_ok": true,
+    "uncovered_before_repair": 0,
+    "duplicates_before_repair": 0,
+    "reuse": {
+      "steps": 14,
+      "reused": 14,
+      "ratio": 1.0
+    },
+    "repaired": false,
+    "validation_ok": true,
+    "seconds": 20.49
+  },
+  "gherkin": "# Source: docs/design/products-api.md \u203a Endpoints\n# Source: docs/design/products/product-detail-and-reviews.md \u203a Commercial fields\n@STORY-106 @positive  \nScenario: Verify product 1 has SKU and availability status  \n  Given I request the product with id \"1\"  \n  Then the response field \"sku\" should be \"BEA-ESS-ESS-001\"  \n  And the response field \"availabilityStatus\" should be \"In Stock\"  \n\n# Source: docs/design/products-api.md \u203a Endpoints\n# Source: docs/design/products/product-detail-and-reviews.md \u203a Commercial fields\n@STORY-106 @positive  \nScenario: Verify product 1 has minimum order quantity and return policy  \n  Given I request the product with id \"1\"  \n  Then the response field \"minimumOrderQuantity\" should be 48  \n  And the response field \"returnPolicy\" should be \"No return policy\"  \n\n# Source: docs/design/products-api.md \u203a Endpoints\n# Source: docs/design/products/product-detail-and-reviews.md \u203a Commercial fields\n@STORY-106 @positive  \nScenario: Verify product 2 has warranty and shipping promise  \n  Given I request the product with id \"2\"  \n  Then the response field \"warrantyInformation\" should be \"1 year warranty\"  \n  And the response field \"shippingInformation\" should be \"Ships in 2 weeks\"  \n\n# Source: docs/design/products-api.md \u203a Endpoints\n# Source: docs/design/products/product-detail-and-reviews.md \u203a Reviews\n@STORY-106 @positive  \nScenario: Verify product 1 has 3 reviews with valid ratings  \n  Given I request the product with id \"1\"  \n  Then the response list \"reviews\" should contain 3 items  \n  And every returned product should mention \"rating\"  \n  And the response field \"reviews[0].rating\" should be true  \n  And the response field \"reviews[1].rating\" should be true"
+}

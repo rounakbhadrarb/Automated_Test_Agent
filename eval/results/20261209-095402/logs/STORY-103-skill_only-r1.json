@@ -1,0 +1,78 @@
+{
+  "ok": true,
+  "story_id": "STORY-103",
+  "story_name": "Customer session can be refreshed with a refresh token",
+  "module": "auth",
+  "mode": "append",
+  "scenarios": 5,
+  "pr_url": null,
+  "story_url": "stories.json#STORY-103",
+  "feature_file": "/home/bhadr/.cache/ata-eval/worktree/src/test/resources/features/auth/auth.feature",
+  "stepdef_file": "/home/bhadr/.cache/ata-eval/worktree/src/test/java/com/demo/framework/stepdefinitions/auth/AuthStepDef.java",
+  "story_updated": false,
+  "verification": {
+    "ok": true,
+    "ran": true,
+    "passed": [
+      "Customer authentication - A valid refresh token returns status 200 with a new access token and refresh token",
+      "Customer authentication - The new access token can be used to read the customer profile",
+      "Customer authentication - A forged refresh token returns status 403 with message Invalid refresh token",
+      "Customer authentication - A refresh request without a token returns status 401 with message Refresh token required",
+      "Customer authentication - A refresh request with an expired refresh token returns status 403 with message Invalid refresh token"
+    ],
+    "failed": [],
+    "summary": "5/5 scenarios passed"
+  },
+  "validation": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "uncovered_steps": [],
+    "duplicate_steps": [],
+    "stats": {
+      "scenarios": 5,
+      "gherkin_steps": 26,
+      "new_methods": 5,
+      "covered": 26
+    }
+  },
+  "design_sources": [],
+  "rag": {
+    "mode": "off",
+    "passages": [],
+    "cited": [],
+    "warnings": []
+  },
+  "metrics": {
+    "timings": {
+      "rag": 0.0,
+      "scenarios": 3.75,
+      "java": 2.89,
+      "validate": 2.19,
+      "verify": 14.2
+    },
+    "llm": {
+      "calls": 4,
+      "prompt_tokens": 4956,
+      "completion_tokens": 747,
+      "prompt_chars": 20487
+    },
+    "citations": {
+      "citations": 0,
+      "valid": 0,
+      "validity": null
+    },
+    "first_pass_ok": false,
+    "uncovered_before_repair": 5,
+    "duplicates_before_repair": 0,
+    "reuse": {
+      "steps": 26,
+      "reused": 17,
+      "ratio": 0.654
+    },
+    "repaired": true,
+    "validation_ok": true,
+    "seconds": 24.94
+  },
+  "gherkin": "@STORY-103 @positive\n  Scenario: A valid refresh token returns status 200 with a new access token and refresh token\n    Given I am logged in as \"emilys\" with password \"emilyspass\"\n    When I refresh the session\n    Then the response status code should be 200\n    And the response field \"accessToken\" should not be empty\n    And the response field \"refreshToken\" should not be empty\n\n  @STORY-103 @positive\n  Scenario: The new access token can be used to read the customer profile\n    Given I am logged in as \"emilys\" with password \"emilyspass\"\n    When I refresh the session\n    And I use the access token \"accessToken\" from the response\n    And I request my profile\n    Then the response status code should be 200\n    And the response field \"username\" should be \"emilys\"\n\n  @STORY-103 @negative\n  Scenario: A forged refresh token returns status 403 with message Invalid refresh token\n    Given I am logged in as \"emilys\" with password \"emilyspass\"\n    And I set the refresh token to \"forgedToken\"\n    When I refresh the session\n    Then the response status code should be 403\n    And the response message should be \"Invalid refresh token\"\n\n  @STORY-103 @negative\n  Scenario: A refresh request without a token returns status 401 with message Refresh token required\n    Given I am logged in as \"emilys\" with password \"emilyspass\"\n    And I remove the refresh token from the request\n    When I refresh the session\n    Then the response status code should be 401\n    And the response message should be \"Refresh token required\"\n\n  @STORY-103 @negative\n  Scenario: A refresh request with an expired refresh token returns status 403 with message Invalid refresh token\n    Given I am logged in as \"emilys\" with password \"emilyspass\"\n    And I set the refresh token to an expired token\n    When I refresh the session\n    Then the response status code should be 403\n    And the response message should be \"Invalid refresh token\""
+}

@@ -1,0 +1,218 @@
+{
+  "ok": true,
+  "story_id": "STORY-107",
+  "story_name": "Shopper can start a new cart",
+  "module": "carts",
+  "mode": "append",
+  "scenarios": 5,
+  "pr_url": null,
+  "story_url": "stories.json#STORY-107",
+  "feature_file": "/home/bhadr/.cache/ata-eval/worktree/src/test/resources/features/carts/carts.feature",
+  "stepdef_file": "/home/bhadr/.cache/ata-eval/worktree/src/test/java/com/demo/framework/stepdefinitions/carts/CartsStepDef.java",
+  "story_updated": false,
+  "verification": {
+    "ok": false,
+    "ran": true,
+    "passed": [
+      "Shopping carts - Creating a cart for user 1 with a valid product returns status 201 and the new cart id 209",
+      "Shopping carts - Creating a cart with no products returns status 400 with message products can not be empty"
+    ],
+    "failed": [
+      {
+        "name": "Shopping carts - Creating a cart with product 1 x2 and the unknown product 99999 returns status 201 with 1 product and quantity 2",
+        "message": "org.opentest4j.AssertionFailedError: [field totalProducts] "
+      },
+      {
+        "name": "Shopping carts - Creating a cart without a user returns status 400 with message User id is required",
+        "message": "java.lang.NullPointerException"
+      },
+      {
+        "name": "Shopping carts - Updating cart 1 with product 1 x1 without merging leaves exactly 1 product in the cart",
+        "message": "org.opentest4j.AssertionFailedError: "
+      }
+    ],
+    "summary": "2/5 scenarios passed"
+  },
+  "validation": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "uncovered_steps": [],
+    "duplicate_steps": [],
+    "stats": {
+      "scenarios": 5,
+      "gherkin_steps": 17,
+      "new_methods": 3,
+      "covered": 17
+    }
+  },
+  "design_sources": [
+    {
+      "label": "D1",
+      "doc": "docs/design/carts-api.md",
+      "section": "Cart record",
+      "lines": [
+        4,
+        11
+      ],
+      "score": 0.1765,
+      "id": "docs/design/carts-api.md#cart-record#0"
+    },
+    {
+      "label": "D3",
+      "doc": "docs/design/carts/cart-lifecycle.md",
+      "section": "Overview",
+      "lines": [
+        3,
+        8
+      ],
+      "score": 0.1841,
+      "id": "docs/design/carts/cart-lifecycle.md#overview#0"
+    },
+    {
+      "label": "D4",
+      "doc": "docs/design/carts/cart-lifecycle.md",
+      "section": "Creating a cart \u2014 `POST /carts/add`",
+      "lines": [
+        11,
+        22
+      ],
+      "score": 0.1937,
+      "id": "docs/design/carts/cart-lifecycle.md#creating-a-cart-post-carts-add#0"
+    },
+    {
+      "label": "D5",
+      "doc": "docs/design/carts/cart-lifecycle.md",
+      "section": "Updating a cart \u2014 `PUT /carts/{id}`",
+      "lines": [
+        25,
+        29
+      ],
+      "score": 0.1859,
+      "id": "docs/design/carts/cart-lifecycle.md#updating-a-cart-put-carts-id#0"
+    }
+  ],
+  "rag": {
+    "mode": "hybrid",
+    "passages": [
+      {
+        "label": "D1",
+        "doc": "docs/design/carts-api.md",
+        "section": "Cart record",
+        "lines": [
+          4,
+          11
+        ],
+        "score": 0.1765,
+        "id": "docs/design/carts-api.md#cart-record#0"
+      },
+      {
+        "label": "D2",
+        "doc": "docs/design/carts-api.md",
+        "section": "Endpoints",
+        "lines": [
+          15,
+          21
+        ],
+        "score": 0.1898,
+        "id": "docs/design/carts-api.md#endpoints#0"
+      },
+      {
+        "label": "D3",
+        "doc": "docs/design/carts/cart-lifecycle.md",
+        "section": "Overview",
+        "lines": [
+          3,
+          8
+        ],
+        "score": 0.1841,
+        "id": "docs/design/carts/cart-lifecycle.md#overview#0"
+      },
+      {
+        "label": "D4",
+        "doc": "docs/design/carts/cart-lifecycle.md",
+        "section": "Creating a cart \u2014 `POST /carts/add`",
+        "lines": [
+          11,
+          22
+        ],
+        "score": 0.1937,
+        "id": "docs/design/carts/cart-lifecycle.md#creating-a-cart-post-carts-add#0"
+      },
+      {
+        "label": "D5",
+        "doc": "docs/design/carts/cart-lifecycle.md",
+        "section": "Updating a cart \u2014 `PUT /carts/{id}`",
+        "lines": [
+          25,
+          29
+        ],
+        "score": 0.1859,
+        "id": "docs/design/carts/cart-lifecycle.md#updating-a-cart-put-carts-id#0"
+      },
+      {
+        "label": "D6",
+        "doc": "docs/design/carts/cart-lifecycle.md",
+        "section": "Collections",
+        "lines": [
+          32,
+          33
+        ],
+        "score": 0.1788,
+        "id": "docs/design/carts/cart-lifecycle.md#collections#0"
+      }
+    ],
+    "cited": [
+      "D1",
+      "D3",
+      "D4",
+      "D5"
+    ],
+    "warnings": [],
+    "index": {
+      "documents": 23,
+      "chunks": 73,
+      "changed_files": 0,
+      "removed_files": 0,
+      "embedded_chunks": 0,
+      "vectors": 73,
+      "seconds": 0.01
+    },
+    "index_path": "/home/bhadr/scripts/Automated_Test_Agent/cache/rag_index-worktree-f1c3ec63.json",
+    "queries": 6,
+    "seconds": 2.94,
+    "tokens": 684
+  },
+  "metrics": {
+    "timings": {
+      "rag": 2.94,
+      "scenarios": 3.94,
+      "java": 3.35,
+      "validate": 0.01,
+      "verify": 8.87
+    },
+    "llm": {
+      "calls": 3,
+      "prompt_tokens": 5895,
+      "completion_tokens": 827,
+      "prompt_chars": 22817
+    },
+    "citations": {
+      "citations": 15,
+      "valid": 15,
+      "validity": 1.0
+    },
+    "first_pass_ok": true,
+    "uncovered_before_repair": 0,
+    "duplicates_before_repair": 0,
+    "reuse": {
+      "steps": 17,
+      "reused": 13,
+      "ratio": 0.765
+    },
+    "repaired": false,
+    "validation_ok": true,
+    "seconds": 21.37
+  },
+  "gherkin": "```gherkin\n# Source: docs/design/carts-api.md \u203a Cart record\n# Source: docs/design/carts/cart-lifecycle.md \u203a Overview\n# Source: docs/design/carts/cart-lifecycle.md \u203a Creating a cart \u2014 `POST /carts/add`\n@STORY-107 @positive\nScenario: Creating a cart for user 1 with a valid product returns status 201 and the new cart id 209\n  Given user 1 submits the cart with the following products:\n    | productId | quantity |\n    | 1         | 1        |\n  Then the response status code should be 201\n  And the response field \"id\" should be \"209\"\n\n# Source: docs/design/carts-api.md \u203a Cart record\n# Source: docs/design/carts/cart-lifecycle.md \u203a Overview\n# Source: docs/design/carts/cart-lifecycle.md \u203a Creating a cart \u2014 `POST /carts/add`\n@STORY-107 @positive\nScenario: Creating a cart with product 1 x2 and the unknown product 99999 returns status 201 with 1 product and quantity 2\n  Given user 1 submits the cart with the following products:\n    | productId | quantity |\n    | 1         | 2        |\n    | 99999     | 1        |\n  Then the response status code should be 201\n  And the response field \"totalProducts\" should be 1\n  And the response field \"totalQuantity\" should be 2\n\n# Source: docs/design/carts-api.md \u203a Cart record\n# Source: docs/design/carts/cart-lifecycle.md \u203a Overview\n# Source: docs/design/carts/cart-lifecycle.md \u203a Creating a cart \u2014 `POST /carts/add`\n@STORY-107 @negative\nScenario: Creating a cart without a user returns status 400 with message User id is required\n  Given the cart is submitted without a user\n  Then the response status code should be 400\n  And the response message should be \"User id is required\"\n\n# Source: docs/design/carts-api.md \u203a Cart record\n# Source: docs/design/carts/cart-lifecycle.md \u203a Overview\n# Source: docs/design/carts/cart-lifecycle.md \u203a Creating a cart \u2014 `POST /carts/add`\n@STORY-107 @negative\nScenario: Creating a cart with no products returns status 400 with message products can not be empty\n  Given user 1 submits the cart with no products\n  Then the response status code should be 400\n  And the response message should be \"products can not be empty\"\n\n# Source: docs/design/carts-api.md \u203a Cart record\n# Source: docs/design/carts/cart-lifecycle.md \u203a Overview\n# Source: docs/design/carts/cart-lifecycle.md \u203a Updating a cart \u2014 `PUT /carts/{id}`\n@STORY-107 @positive\nScenario: Updating cart 1 with product 1 x1 without merging leaves exactly 1 product in the cart\n  Given a cart with the following products:\n    | productId | quantity |\n    | 2         | 3        |\n  When cart 1 is updated with the following products without merging:\n    | productId | quantity |\n    | 1         | 1        |\n  Then the response status code should be 200\n  And the cart should contain 1 distinct products and 1 items in total\n```"
+}

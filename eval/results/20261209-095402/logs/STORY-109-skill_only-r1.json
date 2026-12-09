@@ -1,0 +1,71 @@
+{
+  "ok": true,
+  "story_id": "STORY-109",
+  "story_name": "Signed-in customer reads protected resources",
+  "module": "auth",
+  "mode": "append",
+  "scenarios": 5,
+  "pr_url": null,
+  "story_url": "stories.json#STORY-109",
+  "feature_file": "/home/bhadr/.cache/ata-eval/worktree/src/test/resources/features/auth/auth.feature",
+  "stepdef_file": "/home/bhadr/.cache/ata-eval/worktree/src/test/java/com/demo/framework/stepdefinitions/auth/AuthStepDef.java",
+  "story_updated": false,
+  "verification": {
+    "ok": false,
+    "ran": true,
+    "error": "No test results \u2014 build or compile error?",
+    "output": "FAILURE: Build failed with an exception.\n\n* What went wrong:\nExecution failed for task ':compileTestJava' (registered by plugin class 'org.gradle.api.plugins.JavaBasePlugin').\n> Compilation failed; see the compiler output below.\n  /home/bhadr/.cache/ata-eval/worktree/src/test/java/com/demo/framework/stepdefinitions/auth/AuthStepDef.java:11: error: package com.demo.framework.api does not exist\n  import com.demo.framework.api.ApiClient;\n                               ^\n  1 error\n\n* Try:\n> Check your code and dependencies to fix the compilation error(s)\n> Run with --scan to get full insights from a Build Scan (powered by Develocity).\n\nBUILD FAILED in 1s"
+  },
+  "validation": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "uncovered_steps": [],
+    "duplicate_steps": [],
+    "stats": {
+      "scenarios": 5,
+      "gherkin_steps": 19,
+      "new_methods": 2,
+      "covered": 19
+    }
+  },
+  "design_sources": [],
+  "rag": {
+    "mode": "off",
+    "passages": [],
+    "cited": [],
+    "warnings": []
+  },
+  "metrics": {
+    "timings": {
+      "rag": 0.0,
+      "scenarios": 4.27,
+      "java": 3.73,
+      "validate": 0.02,
+      "verify": 1.19
+    },
+    "llm": {
+      "calls": 3,
+      "prompt_tokens": 3393,
+      "completion_tokens": 605,
+      "prompt_chars": 14034
+    },
+    "citations": {
+      "citations": 0,
+      "valid": 0,
+      "validity": null
+    },
+    "first_pass_ok": true,
+    "uncovered_before_repair": 0,
+    "duplicates_before_repair": 0,
+    "reuse": {
+      "steps": 19,
+      "reused": 16,
+      "ratio": 0.842
+    },
+    "repaired": false,
+    "validation_ok": true,
+    "seconds": 11.2
+  },
+  "gherkin": "@STORY-109 @positive\n  Scenario: Verify that requesting the protected product 1 with a valid token returns the correct product name\n    Given I am logged in as \"emilys\" with password \"emilyspass\"\n    When I request the protected product 1\n    Then the response status code should be 200\n    And the response field \"name\" should be \"Essence Mascara Lash Princess\"\n\n  @STORY-109 @negative\n  Scenario: Verify that requesting the protected cart 1 without a token returns status 401\n    When I request the protected cart 1 without a token\n    Then the response status code should be 401\n    And the response message should be \"Access Token is required\"\n\n  @STORY-109 @negative\n  Scenario: Verify that requesting a protected resource with a malformed token returns status 401\n    Given I use the access token \"malformed_token\"\n    When I request the protected product 1\n    Then the response status code should be 401\n    And the response message should be \"Invalid/Expired Token!\"\n\n  @STORY-109 @positive\n  Scenario: Verify that the current-user call for \"emilys\" returns user id 1 with role admin\n    Given I am logged in as \"emilys\" with password \"emilyspass\"\n    When I request my profile\n    Then the response status code should be 200\n    And the response field \"id\" should be \"1\"\n    And the response field \"role\" should be \"admin\"\n\n  @STORY-109 @negative\n  Scenario: Verify that logging in with an unknown username returns status 400\n    When I log in with username \"unknown_user\" and password \"wrongpass\"\n    Then the response status code should be 400\n    And the response message should be \"Invalid credentials\""
+}

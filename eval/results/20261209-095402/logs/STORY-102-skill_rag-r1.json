@@ -1,0 +1,195 @@
+{
+  "ok": true,
+  "story_id": "STORY-102",
+  "story_name": "Merchandiser can update and delete a product",
+  "module": "products",
+  "mode": "append",
+  "scenarios": 4,
+  "pr_url": null,
+  "story_url": "stories.json#STORY-102",
+  "feature_file": "/home/bhadr/.cache/ata-eval/worktree/src/test/resources/features/products/products.feature",
+  "stepdef_file": "/home/bhadr/.cache/ata-eval/worktree/src/test/java/com/demo/framework/stepdefinitions/products/ProductsStepDef.java",
+  "story_updated": false,
+  "verification": {
+    "ok": true,
+    "ran": true,
+    "passed": [
+      "Product catalogue - Updating the price of product 1 to 12.5 returns status 200 and the new price",
+      "Product catalogue - Updating a product that does not exist returns status 404 with message",
+      "Product catalogue - Deleting product 1 returns status 200 with isDeleted true",
+      "Product catalogue - Deleting a product that does not exist returns status 404"
+    ],
+    "failed": [],
+    "summary": "4/4 scenarios passed"
+  },
+  "validation": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "uncovered_steps": [],
+    "duplicate_steps": [],
+    "stats": {
+      "scenarios": 4,
+      "gherkin_steps": 14,
+      "new_methods": 2,
+      "covered": 14
+    }
+  },
+  "design_sources": [
+    {
+      "label": "D1",
+      "doc": "docs/design/00-overview.md",
+      "section": "Status-code policy",
+      "lines": [
+        27,
+        34
+      ],
+      "score": 0.1537,
+      "id": "docs/design/00-overview.md#status-code-policy#0"
+    },
+    {
+      "label": "D2",
+      "doc": "docs/design/products-api.md",
+      "section": "Endpoints",
+      "lines": [
+        13,
+        22
+      ],
+      "score": 0.1578,
+      "id": "docs/design/products-api.md#endpoints#0"
+    },
+    {
+      "label": "D3",
+      "doc": "docs/design/products-api.md",
+      "section": "Business rules worth testing",
+      "lines": [
+        25,
+        29
+      ],
+      "score": 0.1596,
+      "id": "docs/design/products-api.md#business-rules-worth-testing#0"
+    }
+  ],
+  "rag": {
+    "mode": "hybrid",
+    "passages": [
+      {
+        "label": "D1",
+        "doc": "docs/design/00-overview.md",
+        "section": "Status-code policy",
+        "lines": [
+          27,
+          34
+        ],
+        "score": 0.1537,
+        "id": "docs/design/00-overview.md#status-code-policy#0"
+      },
+      {
+        "label": "D2",
+        "doc": "docs/design/products-api.md",
+        "section": "Endpoints",
+        "lines": [
+          13,
+          22
+        ],
+        "score": 0.1578,
+        "id": "docs/design/products-api.md#endpoints#0"
+      },
+      {
+        "label": "D3",
+        "doc": "docs/design/products-api.md",
+        "section": "Business rules worth testing",
+        "lines": [
+          25,
+          29
+        ],
+        "score": 0.1596,
+        "id": "docs/design/products-api.md#business-rules-worth-testing#0"
+      },
+      {
+        "label": "D4",
+        "doc": "docs/design/products/product-detail-and-reviews.md",
+        "section": "Purpose",
+        "lines": [
+          3,
+          7
+        ],
+        "score": 0.1421,
+        "id": "docs/design/products/product-detail-and-reviews.md#purpose#0"
+      },
+      {
+        "label": "D5",
+        "doc": "docs/design/products/product-detail-and-reviews.md",
+        "section": "Commercial fields",
+        "lines": [
+          11,
+          22
+        ],
+        "score": 0.1451,
+        "id": "docs/design/products/product-detail-and-reviews.md#commercial-fields#0"
+      },
+      {
+        "label": "D6",
+        "doc": "docs/design/products/product-detail-and-reviews.md",
+        "section": "Partial updates",
+        "lines": [
+          34,
+          36
+        ],
+        "score": 0.1542,
+        "id": "docs/design/products/product-detail-and-reviews.md#partial-updates#0"
+      }
+    ],
+    "cited": [
+      "D1",
+      "D2",
+      "D3"
+    ],
+    "warnings": [],
+    "index": {
+      "documents": 23,
+      "chunks": 73,
+      "changed_files": 0,
+      "removed_files": 0,
+      "embedded_chunks": 0,
+      "vectors": 73,
+      "seconds": 0.01
+    },
+    "index_path": "/home/bhadr/scripts/Automated_Test_Agent/cache/rag_index-worktree-f1c3ec63.json",
+    "queries": 5,
+    "seconds": 2.7,
+    "tokens": 769
+  },
+  "metrics": {
+    "timings": {
+      "rag": 2.7,
+      "scenarios": 3.58,
+      "java": 2.4,
+      "validate": 0.01,
+      "verify": 9.77
+    },
+    "llm": {
+      "calls": 3,
+      "prompt_tokens": 5514,
+      "completion_tokens": 442,
+      "prompt_chars": 22049
+    },
+    "citations": {
+      "citations": 9,
+      "valid": 9,
+      "validity": 1.0
+    },
+    "first_pass_ok": true,
+    "uncovered_before_repair": 0,
+    "duplicates_before_repair": 0,
+    "reuse": {
+      "steps": 14,
+      "reused": 10,
+      "ratio": 0.714
+    },
+    "repaired": false,
+    "validation_ok": true,
+    "seconds": 20.38
+  },
+  "gherkin": "```gherkin\n# Source: docs/design/00-overview.md \u203a Status-code policy\n# Source: docs/design/products-api.md \u203a Endpoints\n@STORY-102 @positive\nScenario: Updating the price of product 1 to 12.5 returns status 200 and the new price\n  Given I request the product with id \"1\"\n  When I update the product with id \"1\" to have price 12.5\n  Then the response status code should be 200\n  And the response field \"price\" should be 12.5\n\n# Source: docs/design/00-overview.md \u203a Status-code policy\n# Source: docs/design/products-api.md \u203a Endpoints\n@STORY-102 @negative\nScenario: Updating a product that does not exist returns status 404 with message\n  When I update the product with id \"99999\" to have price 12.5\n  Then the response status code should be 404\n  And the response message should be \"Product with id '99999' not found\"\n\n# Source: docs/design/00-overview.md \u203a Status-code policy\n# Source: docs/design/products-api.md \u203a Endpoints\n# Source: docs/design/products-api.md \u203a Business rules worth testing\n@STORY-102 @positive\nScenario: Deleting product 1 returns status 200 with isDeleted true\n  Given I request the product with id \"1\"\n  When I delete the product with id \"1\"\n  Then the response status code should be 200\n  And the response field \"isDeleted\" should be true\n\n# Source: docs/design/00-overview.md \u203a Status-code policy\n# Source: docs/design/products-api.md \u203a Endpoints\n@STORY-102 @negative\nScenario: Deleting a product that does not exist returns status 404\n  When I delete the product with id \"99999\"\n  Then the response status code should be 404\n  And the response message should be \"Product with id '99999' not found\"\n```"
+}

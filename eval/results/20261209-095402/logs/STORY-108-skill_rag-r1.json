@@ -1,0 +1,210 @@
+{
+  "ok": true,
+  "story_id": "STORY-108",
+  "story_name": "Support agent sees everything linked to a customer",
+  "module": "users",
+  "mode": "create",
+  "scenarios": 7,
+  "pr_url": null,
+  "story_url": "stories.json#STORY-108",
+  "feature_file": "/home/bhadr/.cache/ata-eval/worktree/src/test/resources/features/users/users.feature",
+  "stepdef_file": "/home/bhadr/.cache/ata-eval/worktree/src/test/java/com/demo/framework/stepdefinitions/users/UsersStepDef.java",
+  "story_updated": false,
+  "verification": {
+    "ok": true,
+    "ran": true,
+    "passed": [
+      "Support agent sees everything linked to a customer - Requesting the carts of user 1 returns 1 cart with id 1",
+      "Support agent sees everything linked to a customer - Requesting the todos of user 1 returns 2 todos",
+      "Support agent sees everything linked to a customer - Filtering users by role admin returns 5 users",
+      "Support agent sees everything linked to a customer - Filtering users by address.city Phoenix returns 17 users",
+      "Support agent sees everything linked to a customer - Sorting users by first name ascending shows Aaliyah first",
+      "Support agent sees everything linked to a customer - Requesting carts for a non-existent user id returns 404",
+      "Support agent sees everything linked to a customer - Filtering users by an invalid key returns an empty list"
+    ],
+    "failed": [],
+    "summary": "7/7 scenarios passed"
+  },
+  "validation": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "uncovered_steps": [],
+    "duplicate_steps": [],
+    "stats": {
+      "scenarios": 7,
+      "gherkin_steps": 22,
+      "new_methods": 4,
+      "covered": 22
+    }
+  },
+  "design_sources": [
+    {
+      "label": "D1",
+      "doc": "docs/design/users-api.md",
+      "section": "Endpoints",
+      "lines": [
+        12,
+        17
+      ],
+      "score": 0.1763,
+      "id": "docs/design/users-api.md#endpoints#0"
+    },
+    {
+      "label": "D4",
+      "doc": "docs/design/users/user-relations-and-filters.md",
+      "section": "Nested collections",
+      "lines": [
+        11,
+        17
+      ],
+      "score": 0.1833,
+      "id": "docs/design/users/user-relations-and-filters.md#nested-collections#0"
+    },
+    {
+      "label": "D5",
+      "doc": "docs/design/users/user-relations-and-filters.md",
+      "section": "Sorting and search",
+      "lines": [
+        30,
+        32
+      ],
+      "score": 0.1841,
+      "id": "docs/design/users/user-relations-and-filters.md#sorting-and-search#0"
+    },
+    {
+      "label": "D6",
+      "doc": "docs/design/users/user-relations-and-filters.md",
+      "section": "Roles",
+      "lines": [
+        35,
+        35
+      ],
+      "score": 0.1758,
+      "id": "docs/design/users/user-relations-and-filters.md#roles#0"
+    }
+  ],
+  "rag": {
+    "mode": "hybrid",
+    "passages": [
+      {
+        "label": "D1",
+        "doc": "docs/design/users-api.md",
+        "section": "Endpoints",
+        "lines": [
+          12,
+          17
+        ],
+        "score": 0.1763,
+        "id": "docs/design/users-api.md#endpoints#0"
+      },
+      {
+        "label": "D2",
+        "doc": "docs/design/users-api.md",
+        "section": "Reference data",
+        "lines": [
+          20,
+          21
+        ],
+        "score": 0.164,
+        "id": "docs/design/users-api.md#reference-data#0"
+      },
+      {
+        "label": "D3",
+        "doc": "docs/design/users/user-relations-and-filters.md",
+        "section": "Why this exists",
+        "lines": [
+          3,
+          7
+        ],
+        "score": 0.1515,
+        "id": "docs/design/users/user-relations-and-filters.md#why-this-exists#0"
+      },
+      {
+        "label": "D4",
+        "doc": "docs/design/users/user-relations-and-filters.md",
+        "section": "Nested collections",
+        "lines": [
+          11,
+          17
+        ],
+        "score": 0.1833,
+        "id": "docs/design/users/user-relations-and-filters.md#nested-collections#0"
+      },
+      {
+        "label": "D5",
+        "doc": "docs/design/users/user-relations-and-filters.md",
+        "section": "Sorting and search",
+        "lines": [
+          30,
+          32
+        ],
+        "score": 0.1841,
+        "id": "docs/design/users/user-relations-and-filters.md#sorting-and-search#0"
+      },
+      {
+        "label": "D6",
+        "doc": "docs/design/users/user-relations-and-filters.md",
+        "section": "Roles",
+        "lines": [
+          35,
+          35
+        ],
+        "score": 0.1758,
+        "id": "docs/design/users/user-relations-and-filters.md#roles#0"
+      }
+    ],
+    "cited": [
+      "D1",
+      "D4",
+      "D5",
+      "D6"
+    ],
+    "warnings": [],
+    "index": {
+      "documents": 23,
+      "chunks": 73,
+      "changed_files": 0,
+      "removed_files": 0,
+      "embedded_chunks": 0,
+      "vectors": 73,
+      "seconds": 0.01
+    },
+    "index_path": "/home/bhadr/scripts/Automated_Test_Agent/cache/rag_index-worktree-f1c3ec63.json",
+    "queries": 6,
+    "seconds": 2.49,
+    "tokens": 392
+  },
+  "metrics": {
+    "timings": {
+      "rag": 2.49,
+      "scenarios": 4.39,
+      "java": 3.07,
+      "validate": 0.02,
+      "verify": 10.02
+    },
+    "llm": {
+      "calls": 3,
+      "prompt_tokens": 4749,
+      "completion_tokens": 747,
+      "prompt_chars": 18460
+    },
+    "citations": {
+      "citations": 12,
+      "valid": 12,
+      "validity": 1.0
+    },
+    "first_pass_ok": true,
+    "uncovered_before_repair": 0,
+    "duplicates_before_repair": 0,
+    "reuse": {
+      "steps": 22,
+      "reused": 15,
+      "ratio": 0.682
+    },
+    "repaired": false,
+    "validation_ok": true,
+    "seconds": 21.87
+  },
+  "gherkin": "```gherkin\n# Source: docs/design/users-api.md \u203a Endpoints\n# Source: docs/design/users/user-relations-and-filters.md \u203a Nested collections\n@STORY-108 @positive\nScenario: Requesting the carts of user 1 returns 1 cart with id 1\n  Given I request the carts of user with id 1\n  Then the response status code should be 200\n  And the response list \"carts\" should contain 1 items\n  And the response field \"carts[0].id\" should be 1\n\n# Source: docs/design/users-api.md \u203a Endpoints\n# Source: docs/design/users/user-relations-and-filters.md \u203a Nested collections\n@STORY-108 @positive\nScenario: Requesting the todos of user 1 returns 2 todos\n  Given I request the todos of user with id 1\n  Then the response status code should be 200\n  And the response list \"todos\" should contain 2 items\n\n# Source: docs/design/users-api.md \u203a Endpoints\n# Source: docs/design/users/user-relations-and-filters.md \u203a Roles\n@STORY-108 @positive\nScenario: Filtering users by role admin returns 5 users\n  Given I filter users by key \"role\" and value \"admin\"\n  Then the response status code should be 200\n  And the response list \"users\" should contain 5 items\n\n# Source: docs/design/users-api.md \u203a Endpoints\n# Source: docs/design/users/user-relations-and-filters.md \u203a Nested collections\n@STORY-108 @positive\nScenario: Filtering users by address.city Phoenix returns 17 users\n  Given I filter users by key \"address.city\" and value \"Phoenix\"\n  Then the response status code should be 200\n  And the response list \"users\" should contain 17 items\n\n# Source: docs/design/users-api.md \u203a Endpoints\n# Source: docs/design/users/user-relations-and-filters.md \u203a Sorting and search\n@STORY-108 @positive\nScenario: Sorting users by first name ascending shows Aaliyah first\n  Given I sort users by \"firstName\" in \"asc\" order\n  Then the response status code should be 200\n  And the response field \"users[0].firstName\" should be \"Aaliyah\"\n\n# Source: docs/design/users-api.md \u203a Endpoints\n@STORY-108 @negative\nScenario: Requesting carts for a non-existent user id returns 404\n  Given I request the carts of user with id 999\n  Then the response status code should be 404\n  And the response message should be \"User with id '999' not found\"\n\n# Source: docs/design/users-api.md \u203a Endpoints\n@STORY-108 @negative\nScenario: Filtering users by an invalid key returns an empty list\n  Given I filter users by key \"invalid.key\" and value \"value\"\n  Then the response status code should be 200\n  And the response list \"users\" should contain 0 items\n```"
+}

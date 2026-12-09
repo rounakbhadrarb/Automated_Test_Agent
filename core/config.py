@@ -99,7 +99,7 @@ RAG_DEFAULTS = {
     "sources": ["docs/design/**/*.md", "**/AGENTS.md"],
     "exclude": ["build/**", ".gradle/**", "node_modules/**", ".git/**"],
     "module_map": {},
-    "chunk": {"target_tokens": 350, "max_tokens": 600, "overlap_tokens": 50},
+    "chunk": {"target_tokens": 350, "max_tokens": 600, "overlap_tokens": 50, "min_tokens": 25},
     "retrieval": {"candidates": 20, "rrf_k": 60, "top_k": 6, "token_budget": 1800,
                   "max_per_section": 2, "dense_weight": 1.0, "bm25_weight": 1.0},
     "embeddings": {"provider": "copilot", "model": "text-embedding-3-small", "batch_size": 64},

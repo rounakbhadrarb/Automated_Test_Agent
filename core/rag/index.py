@@ -70,6 +70,7 @@ class RagIndex:
         self.path = _index_path()
         self.files, self.chunks, self.vectors = {}, [], {}
         self.embedding_model = embeddings.model_id()
+        self.chunk_config = dict(config.rag()["chunk"])
         self.stats = {}
         self._bm25 = None
         self.warnings = []
@@ -85,6 +86,8 @@ class RagIndex:
             self.vectors = data.get("vectors", {})
             if data.get("embedding_model") != self.embedding_model:
                 self.vectors = {}                      # model changed → re-embed everything
+            if data.get("chunk_config") != self.chunk_config:
+                self.files = {}                        # chunking changed → re-chunk (vectors reused by sha)
         except FileNotFoundError:
             pass
         except (ValueError, KeyError, TypeError) as e:
@@ -95,7 +98,7 @@ class RagIndex:
     def save(self):
         self.path.parent.mkdir(parents=True, exist_ok=True)
         data = {"version": VERSION, "repo_root": str(config.repo_root()),
-                "embedding_model": self.embedding_model, "files": self.files,
+                "embedding_model": self.embedding_model, "chunk_config": self.chunk_config, "files": self.files,
                 "chunks": [c.to_dict() for c in self.chunks], "vectors": self.vectors}
         tmp = self.path.with_suffix(".tmp")
         tmp.write_text(json.dumps(data))

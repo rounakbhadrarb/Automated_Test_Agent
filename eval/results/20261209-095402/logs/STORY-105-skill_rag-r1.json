@@ -1,0 +1,207 @@
+{
+  "ok": true,
+  "story_id": "STORY-105",
+  "story_name": "Shopper can sort and page through the catalogue",
+  "module": "products",
+  "mode": "append",
+  "scenarios": 6,
+  "pr_url": null,
+  "story_url": "stories.json#STORY-105",
+  "feature_file": "/home/bhadr/.cache/ata-eval/worktree/src/test/resources/features/products/products.feature",
+  "stepdef_file": "/home/bhadr/.cache/ata-eval/worktree/src/test/java/com/demo/framework/stepdefinitions/products/ProductsStepDef.java",
+  "story_updated": false,
+  "verification": {
+    "ok": false,
+    "ran": true,
+    "passed": [
+      "Product catalogue - Sorting with an invalid order value returns status 400",
+      "Product catalogue - Asking for limit 0 returns all 194 products and the envelope reports limit 194",
+      "Product catalogue - Asking for limit 5 from skip 190 returns only the last 4 products"
+    ],
+    "failed": [
+      {
+        "name": "Product catalogue - Sorting products by price ascending shows product 31 Lemon first with price 0.79",
+        "message": "org.opentest4j.AssertionFailedError: "
+      },
+      {
+        "name": "Product catalogue - Sorting products by price descending shows product 170 Durango SXT RWD first",
+        "message": "org.opentest4j.AssertionFailedError: "
+      },
+      {
+        "name": "Product catalogue - Selecting only title and price returns items with id, title, and price",
+        "message": "java.lang.AssertionError: [product 1] "
+      }
+    ],
+    "summary": "3/6 scenarios passed"
+  },
+  "validation": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "uncovered_steps": [],
+    "duplicate_steps": [],
+    "stats": {
+      "scenarios": 6,
+      "gherkin_steps": 21,
+      "new_methods": 2,
+      "covered": 21
+    }
+  },
+  "design_sources": [
+    {
+      "label": "D2",
+      "doc": "docs/design/products/catalogue-query-options.md",
+      "section": "Sorting",
+      "lines": [
+        12,
+        22
+      ],
+      "score": 0.2177,
+      "id": "docs/design/products/catalogue-query-options.md#sorting#0"
+    },
+    {
+      "label": "D3",
+      "doc": "docs/design/products/catalogue-query-options.md",
+      "section": "Field selection",
+      "lines": [
+        25,
+        27
+      ],
+      "score": 0.2161,
+      "id": "docs/design/products/catalogue-query-options.md#field-selection#0"
+    },
+    {
+      "label": "D4",
+      "doc": "docs/design/products/catalogue-query-options.md",
+      "section": "Paging rules",
+      "lines": [
+        30,
+        34
+      ],
+      "score": 0.2013,
+      "id": "docs/design/products/catalogue-query-options.md#paging-rules#0"
+    }
+  ],
+  "rag": {
+    "mode": "hybrid",
+    "passages": [
+      {
+        "label": "D1",
+        "doc": "docs/design/products-api.md",
+        "section": "Business rules worth testing",
+        "lines": [
+          25,
+          29
+        ],
+        "score": 0.2076,
+        "id": "docs/design/products-api.md#business-rules-worth-testing#0"
+      },
+      {
+        "label": "D2",
+        "doc": "docs/design/products/catalogue-query-options.md",
+        "section": "Sorting",
+        "lines": [
+          12,
+          22
+        ],
+        "score": 0.2177,
+        "id": "docs/design/products/catalogue-query-options.md#sorting#0"
+      },
+      {
+        "label": "D3",
+        "doc": "docs/design/products/catalogue-query-options.md",
+        "section": "Field selection",
+        "lines": [
+          25,
+          27
+        ],
+        "score": 0.2161,
+        "id": "docs/design/products/catalogue-query-options.md#field-selection#0"
+      },
+      {
+        "label": "D4",
+        "doc": "docs/design/products/catalogue-query-options.md",
+        "section": "Paging rules",
+        "lines": [
+          30,
+          34
+        ],
+        "score": 0.2013,
+        "id": "docs/design/products/catalogue-query-options.md#paging-rules#0"
+      },
+      {
+        "label": "D5",
+        "doc": "docs/design/products/catalogue-query-options.md",
+        "section": "Search and category counts",
+        "lines": [
+          37,
+          39
+        ],
+        "score": 0.2068,
+        "id": "docs/design/products/catalogue-query-options.md#search-and-category-counts#0"
+      },
+      {
+        "label": "D6",
+        "doc": "docs/design/release-notes.md",
+        "section": "2026.10 \u2014 Catalogue",
+        "lines": [
+          4,
+          5
+        ],
+        "score": 0.2095,
+        "id": "docs/design/release-notes.md#2026-10-catalogue#0"
+      }
+    ],
+    "cited": [
+      "D2",
+      "D3",
+      "D4"
+    ],
+    "warnings": [],
+    "index": {
+      "documents": 23,
+      "chunks": 73,
+      "changed_files": 0,
+      "removed_files": 0,
+      "embedded_chunks": 0,
+      "vectors": 73,
+      "seconds": 0.01
+    },
+    "index_path": "/home/bhadr/scripts/Automated_Test_Agent/cache/rag_index-worktree-f1c3ec63.json",
+    "queries": 7,
+    "seconds": 3.87,
+    "tokens": 543
+  },
+  "metrics": {
+    "timings": {
+      "rag": 3.87,
+      "scenarios": 3.92,
+      "java": 2.86,
+      "validate": 0.01,
+      "verify": 10.56
+    },
+    "llm": {
+      "calls": 3,
+      "prompt_tokens": 5332,
+      "completion_tokens": 700,
+      "prompt_chars": 21577
+    },
+    "citations": {
+      "citations": 6,
+      "valid": 6,
+      "validity": 1.0
+    },
+    "first_pass_ok": true,
+    "uncovered_before_repair": 0,
+    "duplicates_before_repair": 0,
+    "reuse": {
+      "steps": 21,
+      "reused": 17,
+      "ratio": 0.81
+    },
+    "repaired": false,
+    "validation_ok": true,
+    "seconds": 23.3
+  },
+  "gherkin": "```gherkin\n# Source: docs/design/products/catalogue-query-options.md \u203a Sorting\n@STORY-105 @positive\nScenario: Sorting products by price ascending shows product 31 Lemon first with price 0.79\n  When I request products with limit 30 and skip 0 and sortBy \"price\" and order \"asc\"\n  Then the first returned product id should be 31\n  And the product title should be \"Lemon\"\n  And the response field \"price\" should be 0.79\n\n# Source: docs/design/products/catalogue-query-options.md \u203a Sorting\n@STORY-105 @positive\nScenario: Sorting products by price descending shows product 170 Durango SXT RWD first\n  When I request products with limit 30 and skip 0 and sortBy \"price\" and order \"desc\"\n  Then the first returned product id should be 170\n  And the product title should be \"Durango SXT RWD\"\n  And the response field \"price\" should be 36999.99\n\n# Source: docs/design/products/catalogue-query-options.md \u203a Sorting\n@STORY-105 @negative\nScenario: Sorting with an invalid order value returns status 400\n  When I request products with limit 30 and skip 0 and sortBy \"price\" and order \"sideways\"\n  Then the response status code should be 400\n  And the response message should be \"Invalid 'order' - should be either 'asc' or 'desc'\"\n\n# Source: docs/design/products/catalogue-query-options.md \u203a Field selection\n@STORY-105 @positive\nScenario: Selecting only title and price returns items with id, title, and price\n  When I request products with select \"title,price\"\n  Then every returned product should mention \"id\"\n  And every returned product should mention \"title\"\n  And every returned product should mention \"price\"\n\n# Source: docs/design/products/catalogue-query-options.md \u203a Paging rules\n@STORY-105 @positive\nScenario: Asking for limit 0 returns all 194 products and the envelope reports limit 194\n  When I request products with limit 0 and skip 0\n  Then the response list \"products\" should contain 194 items\n  And the response field \"limit\" should be 194\n\n# Source: docs/design/products/catalogue-query-options.md \u203a Paging rules\n@STORY-105 @positive\nScenario: Asking for limit 5 from skip 190 returns only the last 4 products\n  When I request products with limit 5 and skip 190\n  Then the response list \"products\" should contain 4 items\n  And the response field \"limit\" should be 4\n```"
+}

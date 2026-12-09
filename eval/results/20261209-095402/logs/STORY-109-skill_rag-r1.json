@@ -1,0 +1,201 @@
+{
+  "ok": true,
+  "story_id": "STORY-109",
+  "story_name": "Signed-in customer reads protected resources",
+  "module": "auth",
+  "mode": "append",
+  "scenarios": 5,
+  "pr_url": null,
+  "story_url": "stories.json#STORY-109",
+  "feature_file": "/home/bhadr/.cache/ata-eval/worktree/src/test/resources/features/auth/auth.feature",
+  "stepdef_file": "/home/bhadr/.cache/ata-eval/worktree/src/test/java/com/demo/framework/stepdefinitions/auth/AuthStepDef.java",
+  "story_updated": false,
+  "verification": {
+    "ok": false,
+    "ran": true,
+    "error": "No test results \u2014 build or compile error?",
+    "output": "FAILURE: Build failed with an exception.\n\n* What went wrong:\nExecution failed for task ':compileTestJava' (registered by plugin class 'org.gradle.api.plugins.JavaBasePlugin').\n> Compilation failed; see the compiler output below.\n  /home/bhadr/.cache/ata-eval/worktree/src/test/java/com/demo/framework/stepdefinitions/auth/AuthStepDef.java:11: error: package com.demo.framework.api does not exist\n  import com.demo.framework.api.ApiClient;\n                               ^\n  1 error\n\n* Try:\n> Check your code and dependencies to fix the compilation error(s)\n> Run with --scan to get full insights from a Build Scan (powered by Develocity).\n\nBUILD FAILED in 1s"
+  },
+  "validation": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "uncovered_steps": [],
+    "duplicate_steps": [],
+    "stats": {
+      "scenarios": 5,
+      "gherkin_steps": 19,
+      "new_methods": 2,
+      "covered": 19
+    }
+  },
+  "design_sources": [
+    {
+      "label": "D1",
+      "doc": "docs/design/auth-api.md",
+      "section": "Endpoints",
+      "lines": [
+        4,
+        15
+      ],
+      "score": 0.1846,
+      "id": "docs/design/auth-api.md#endpoints#0"
+    },
+    {
+      "label": "D3",
+      "doc": "docs/design/auth/protected-resources.md",
+      "section": "Concept",
+      "lines": [
+        3,
+        8
+      ],
+      "score": 0.1688,
+      "id": "docs/design/auth/protected-resources.md#concept#0"
+    },
+    {
+      "label": "D4",
+      "doc": "docs/design/auth/protected-resources.md",
+      "section": "Token rules",
+      "lines": [
+        12,
+        17
+      ],
+      "score": 0.1692,
+      "id": "docs/design/auth/protected-resources.md#token-rules#0"
+    },
+    {
+      "label": "D5",
+      "doc": "docs/design/auth/protected-resources.md",
+      "section": "Token lifetime",
+      "lines": [
+        20,
+        22
+      ],
+      "score": 0.185,
+      "id": "docs/design/auth/protected-resources.md#token-lifetime#0"
+    }
+  ],
+  "rag": {
+    "mode": "hybrid",
+    "passages": [
+      {
+        "label": "D1",
+        "doc": "docs/design/auth-api.md",
+        "section": "Endpoints",
+        "lines": [
+          4,
+          15
+        ],
+        "score": 0.1846,
+        "id": "docs/design/auth-api.md#endpoints#0"
+      },
+      {
+        "label": "D2",
+        "doc": "docs/design/auth-api.md",
+        "section": "Security rules worth testing",
+        "lines": [
+          18,
+          20
+        ],
+        "score": 0.1775,
+        "id": "docs/design/auth-api.md#security-rules-worth-testing#0"
+      },
+      {
+        "label": "D3",
+        "doc": "docs/design/auth/protected-resources.md",
+        "section": "Concept",
+        "lines": [
+          3,
+          8
+        ],
+        "score": 0.1688,
+        "id": "docs/design/auth/protected-resources.md#concept#0"
+      },
+      {
+        "label": "D4",
+        "doc": "docs/design/auth/protected-resources.md",
+        "section": "Token rules",
+        "lines": [
+          12,
+          17
+        ],
+        "score": 0.1692,
+        "id": "docs/design/auth/protected-resources.md#token-rules#0"
+      },
+      {
+        "label": "D5",
+        "doc": "docs/design/auth/protected-resources.md",
+        "section": "Token lifetime",
+        "lines": [
+          20,
+          22
+        ],
+        "score": 0.185,
+        "id": "docs/design/auth/protected-resources.md#token-lifetime#0"
+      },
+      {
+        "label": "D6",
+        "doc": "docs/design/non-functional-requirements.md",
+        "section": "Security",
+        "lines": [
+          15,
+          16
+        ],
+        "score": 0.1726,
+        "id": "docs/design/non-functional-requirements.md#security#0"
+      }
+    ],
+    "cited": [
+      "D1",
+      "D3",
+      "D4",
+      "D5"
+    ],
+    "warnings": [],
+    "index": {
+      "documents": 23,
+      "chunks": 73,
+      "changed_files": 0,
+      "removed_files": 0,
+      "embedded_chunks": 0,
+      "vectors": 73,
+      "seconds": 0.01
+    },
+    "index_path": "/home/bhadr/scripts/Automated_Test_Agent/cache/rag_index-worktree-f1c3ec63.json",
+    "queries": 6,
+    "seconds": 2.58,
+    "tokens": 576
+  },
+  "metrics": {
+    "timings": {
+      "rag": 2.58,
+      "scenarios": 4.02,
+      "java": 2.35,
+      "validate": 0.02,
+      "verify": 1.15
+    },
+    "llm": {
+      "calls": 3,
+      "prompt_tokens": 5215,
+      "completion_tokens": 511,
+      "prompt_chars": 21183
+    },
+    "citations": {
+      "citations": 12,
+      "valid": 12,
+      "validity": 1.0
+    },
+    "first_pass_ok": true,
+    "uncovered_before_repair": 0,
+    "duplicates_before_repair": 0,
+    "reuse": {
+      "steps": 19,
+      "reused": 16,
+      "ratio": 0.842
+    },
+    "repaired": false,
+    "validation_ok": true,
+    "seconds": 12.04
+  },
+  "gherkin": "```gherkin\n# Source: docs/design/auth-api.md \u203a Endpoints\n# Source: docs/design/auth/protected-resources.md \u203a Concept\n# Source: docs/design/auth/protected-resources.md \u203a Token rules\n@STORY-109 @positive\nScenario: Requesting the protected product 1 with a valid token returns the product details\n  Given I am logged in as \"emilys\" with password \"emilyspass\"\n  When I request \"GET /auth/products/1\"\n  Then the response status code should be 200\n  And the response field \"name\" should be \"Essence Mascara Lash Princess\"\n\n# Source: docs/design/auth-api.md \u203a Endpoints\n# Source: docs/design/auth/protected-resources.md \u203a Concept\n# Source: docs/design/auth/protected-resources.md \u203a Token rules\n@STORY-109 @negative\nScenario: Requesting the protected cart 1 without a token returns status 401\n  When I request \"GET /auth/carts/1\" without a token\n  Then the response status code should be 401\n  And the response message should be \"Access Token is required\"\n\n# Source: docs/design/auth-api.md \u203a Endpoints\n# Source: docs/design/auth/protected-resources.md \u203a Concept\n# Source: docs/design/auth/protected-resources.md \u203a Token rules\n@STORY-109 @negative\nScenario: Requesting a protected resource with a malformed token returns status 401\n  Given I use the access token \"malformed_token\"\n  When I request \"GET /auth/products/1\"\n  Then the response status code should be 401\n  And the response message should be \"Invalid/Expired Token!\"\n\n# Source: docs/design/auth-api.md \u203a Endpoints\n# Source: docs/design/auth/protected-resources.md \u203a Token lifetime\n@STORY-109 @positive\nScenario: Current-user call for \"emilys\" returns user id 1 with role admin\n  Given I am logged in as \"emilys\" with password \"emilyspass\"\n  When I request my profile\n  Then the response status code should be 200\n  And the response field \"id\" should be \"1\"\n  And the response field \"role\" should be \"admin\"\n\n# Source: docs/design/auth-api.md \u203a Endpoints\n@STORY-109 @negative\nScenario: Logging in with an unknown username returns status 400\n  When I log in with username \"unknown_user\" and password \"wrongpass\"\n  Then the response status code should be 400\n  And the response message should be \"Invalid credentials\"\n```"
+}

@@ -1,0 +1,93 @@
+{
+  "ok": true,
+  "story_id": "GH-2",
+  "story_name": "Merchandiser can add a new product",
+  "module": "products",
+  "mode": "append",
+  "scenarios": 5,
+  "pr_url": null,
+  "story_url": "https://github.com/rounakbhadrarb/Demo_framework/issues/2",
+  "feature_file": "/home/bhadr/.cache/ata-eval/worktree/src/test/resources/features/products/products.feature",
+  "stepdef_file": "/home/bhadr/.cache/ata-eval/worktree/src/test/java/com/demo/framework/stepdefinitions/products/ProductsStepDef.java",
+  "story_updated": false,
+  "verification": {
+    "ok": false,
+    "ran": true,
+    "passed": [],
+    "failed": [
+      {
+        "name": "Product catalogue - Adding a product with a title and price returns status 201",
+        "message": "org.opentest4j.AssertionFailedError: [HTTP status. Body: <!DOCTYPE html>"
+      },
+      {
+        "name": "Product catalogue - The response echoes the submitted title and price",
+        "message": "io.restassured.path.json.exception.JsonPathException: Failed to parse the JSON document"
+      },
+      {
+        "name": "Product catalogue - The new product is given id 195",
+        "message": "io.restassured.path.json.exception.JsonPathException: Failed to parse the JSON document"
+      },
+      {
+        "name": "Product catalogue - Adding a product without a title returns an error",
+        "message": "org.opentest4j.AssertionFailedError: [HTTP status. Body: <!DOCTYPE html>"
+      },
+      {
+        "name": "Product catalogue - Adding a product without a price returns an error",
+        "message": "org.opentest4j.AssertionFailedError: [HTTP status. Body: <!DOCTYPE html>"
+      }
+    ],
+    "summary": "0/5 scenarios passed"
+  },
+  "validation": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "uncovered_steps": [],
+    "duplicate_steps": [],
+    "stats": {
+      "scenarios": 5,
+      "gherkin_steps": 18,
+      "new_methods": 4,
+      "covered": 18
+    }
+  },
+  "design_sources": [],
+  "rag": {
+    "mode": "off",
+    "passages": [],
+    "cited": [],
+    "warnings": []
+  },
+  "metrics": {
+    "timings": {
+      "rag": 0.0,
+      "scenarios": 3.24,
+      "java": 3.29,
+      "validate": 0.02,
+      "verify": 8.36
+    },
+    "llm": {
+      "calls": 3,
+      "prompt_tokens": 3409,
+      "completion_tokens": 609,
+      "prompt_chars": 14115
+    },
+    "citations": {
+      "citations": 0,
+      "valid": 0,
+      "validity": null
+    },
+    "first_pass_ok": true,
+    "uncovered_before_repair": 0,
+    "duplicates_before_repair": 0,
+    "reuse": {
+      "steps": 18,
+      "reused": 8,
+      "ratio": 0.444
+    },
+    "repaired": false,
+    "validation_ok": true,
+    "seconds": 18.53
+  },
+  "gherkin": "@GH-2 @positive\n  Scenario: Adding a product with a title and price returns status 201\n    Given I have a new product with title \"New Product\" and price 29.99\n    When I add the product to the catalogue\n    Then the response status code should be 201\n\n  @GH-2 @positive\n  Scenario: The response echoes the submitted title and price\n    Given I have a new product with title \"New Product\" and price 29.99\n    When I add the product to the catalogue\n    Then the response field \"title\" should be \"New Product\"\n    And the response field \"price\" should be 29.99\n\n  @GH-2 @positive\n  Scenario: The new product is given id 195\n    Given I have a new product with title \"New Product\" and price 29.99\n    When I add the product to the catalogue\n    Then the response field \"id\" should be 195\n\n  @GH-2 @negative\n  Scenario: Adding a product without a title returns an error\n    Given I have a new product with no title and price 29.99\n    When I add the product to the catalogue\n    Then the response status code should be 400\n    And the response message should be \"Title is required\"\n\n  @GH-2 @negative\n  Scenario: Adding a product without a price returns an error\n    Given I have a new product with title \"New Product\" and no price\n    When I add the product to the catalogue\n    Then the response status code should be 400\n    And the response message should be \"Price is required\""
+}

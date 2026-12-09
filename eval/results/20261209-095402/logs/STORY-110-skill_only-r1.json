@@ -1,0 +1,89 @@
+{
+  "ok": true,
+  "story_id": "STORY-110",
+  "story_name": "Back-office staff manage customer accounts",
+  "module": "users",
+  "mode": "create",
+  "scenarios": 6,
+  "pr_url": null,
+  "story_url": "stories.json#STORY-110",
+  "feature_file": "/home/bhadr/.cache/ata-eval/worktree/src/test/resources/features/users/users.feature",
+  "stepdef_file": "/home/bhadr/.cache/ata-eval/worktree/src/test/java/com/demo/framework/stepdefinitions/users/UsersStepDef.java",
+  "story_updated": false,
+  "verification": {
+    "ok": false,
+    "ran": true,
+    "passed": [
+      "Back-office staff manage customer accounts - Closing user 1 returns status 200 with isDeleted true",
+      "Back-office staff manage customer accounts - Closing user abc returns status 400 with message Invalid user id 'abc'",
+      "Back-office staff manage customer accounts - Correcting user 999999 returns status 404 with message User with id '999999' not found"
+    ],
+    "failed": [
+      {
+        "name": "Back-office staff manage customer accounts - Registering a user with a first name returns status 201 and the new id 209",
+        "message": "org.opentest4j.AssertionFailedError: [HTTP status. Body: <!DOCTYPE html>"
+      },
+      {
+        "name": "Back-office staff manage customer accounts - Changing the last name of user 2 to Owais returns Michael Owais",
+        "message": "org.opentest4j.AssertionFailedError: "
+      },
+      {
+        "name": "Back-office staff manage customer accounts - Registering a user without a first name returns status 400",
+        "message": "org.opentest4j.AssertionFailedError: [HTTP status. Body: <!DOCTYPE html>"
+      }
+    ],
+    "summary": "3/6 scenarios passed"
+  },
+  "validation": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "uncovered_steps": [],
+    "duplicate_steps": [],
+    "stats": {
+      "scenarios": 6,
+      "gherkin_steps": 24,
+      "new_methods": 9,
+      "covered": 24
+    }
+  },
+  "design_sources": [],
+  "rag": {
+    "mode": "off",
+    "passages": [],
+    "cited": [],
+    "warnings": []
+  },
+  "metrics": {
+    "timings": {
+      "rag": 0.0,
+      "scenarios": 3.68,
+      "java": 3.71,
+      "validate": 2.21,
+      "verify": 9.57
+    },
+    "llm": {
+      "calls": 5,
+      "prompt_tokens": 4656,
+      "completion_tokens": 936,
+      "prompt_chars": 18908
+    },
+    "citations": {
+      "citations": 0,
+      "valid": 0,
+      "validity": null
+    },
+    "first_pass_ok": false,
+    "uncovered_before_repair": 1,
+    "duplicates_before_repair": 0,
+    "reuse": {
+      "steps": 24,
+      "reused": 12,
+      "ratio": 0.5
+    },
+    "repaired": true,
+    "validation_ok": true,
+    "seconds": 23.21
+  },
+  "gherkin": "@STORY-110 @positive\nScenario: Registering a user with a first name returns status 201 and the new id 209\n  Given I have a new user with first name \"John\"\n  When I register the user\n  Then the response status code should be 201\n  And the response field \"id\" should be 209\n\n@STORY-110 @positive\nScenario: Changing the last name of user 2 to Owais returns Michael Owais\n  Given I have an existing user with id 2\n  When I update the last name of the user to \"Owais\"\n  Then the response status code should be 200\n  And the response field \"fullName\" should be \"Michael Owais\"\n\n@STORY-110 @positive\nScenario: Closing user 1 returns status 200 with isDeleted true\n  Given I have an existing user with id 1\n  When I close the user account\n  Then the response status code should be 200\n  And the response field \"isDeleted\" should be true\n\n@STORY-110 @negative\nScenario: Closing user abc returns status 400 with message Invalid user id 'abc'\n  Given I have a user id \"abc\"\n  When I close the user account\n  Then the response status code should be 400\n  And the response message should be \"Invalid user id 'abc'\"\n\n@STORY-110 @negative\nScenario: Correcting user 999999 returns status 404 with message User with id '999999' not found\n  Given I have a user id 999999\n  When I update the user details\n  Then the response status code should be 404\n  And the response message should be \"User with id '999999' not found\"\n\n@STORY-110 @negative\nScenario: Registering a user without a first name returns status 400\n  Given I have a new user without a first name\n  When I register the user\n  Then the response status code should be 400\n  And the response field \"error\" should not be empty"
+}

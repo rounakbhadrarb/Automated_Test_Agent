@@ -1,0 +1,126 @@
+
+============================================================
+🔍 Automated Test Agent — Processing: GH-2
+============================================================
+
+[1/10] Fetching story GH-2...
+  Tracker : GitHub Issues (github_issues)
+  LLM     : copilot / gpt-4o
+  ✅ Merchandiser can add a new product
+  ACs: 3
+
+[2/10] Classifying module...
+  Module (keyword match): products
+
+[3/10] Resolving feature file for module 'products'...
+  Mode     : APPEND to existing
+  Feature  : products.feature
+  StepDef  : ProductsStepDef.java
+
+[4/10] Loading step catalog...
+  Catalog saved → /home/bhadr/scripts/Automated_Test_Agent/step_catalog.json
+  Reusable steps for products (incl. shared): 15 · whole suite: 28
+
+[5/10] Retrieving design context...
+  Skipped (--no-rag) — skill files only
+
+[6/10] Generating Gherkin scenarios...
+  Generated 5 scenarios
+
+@GH-2 @positive
+  Scenario: Adding a product with a title and price returns status 201
+    Given I have a new product with title "New Product" and price 29.99
+    When I add the product to the catalogue
+    Then the response status code should be 201
+
+  @GH-2 @positive
+  Scenario: The response echoes the submitted title and price
+    Given I have a new product with title "New Product" and price 29.99
+    When I add the product to the catalogue
+    Then the response field "title" should be "New Product"
+    And the response field "price" should be 29.99
+
+  @GH-2 @positive
+  Scenario: The new product is given id 195
+    Given I have a new product with title "New Product" and price 29.99
+    When I add the product to the catalogue
+    Then the response field "id" should be 195
+
+  @GH-2 @negative
+  Scenario: Adding a product without a title returns an error
+    Given I have a new product with no title and price 29.99
+    When I add the product to the catalogue
+    Then the response status ...
+
+[7/10] Generating Java step methods...
+  Generated 4 step methods
+
+```java
+@Given("I have a new product with title {string} and price {double}")
+public void i_have_a_new_product_with_title_and_price(String title, double price) {
+    Map<String, Object> product = new HashMap<>();
+    product.put("title", title);
+    product.put("price", price);
+    context.put("newProduct", product);
+}
+
+@When("I add the product to the catalogue")
+public void i_add_the_product_to_the_catalogue() {
+    Map<String, Object> product = context.get("newProduct");
+    context.setResponse(context.api().post("/products", product));
+}
+
+@Given("I have a new product with no title and price {double}")
+public void i_have_a_new_product_with_no_title_and_price(double price) {
+    Map<String, Object> product = new HashMap<>();
+    product.put("price", price);
+    context.put("newProduct", product);
+}
+
+@Given("I have a new product with title {string} and no price")
+public void i_have_a_new_product_with_title_and_no_price(String title) {
+    Map<String, Object> product = new HashMap<>();
+...
+
+[8/10] Validating...
+
+==================================================
+Validation: ✅ PASS
+  Scenarios  : 5
+  Steps      : 18
+  New methods: 4
+  Coverage   : 18/18
+==================================================
+
+[9/10] Writing to codebase...
+  ✅ Feature: +5 scenarios → products.feature
+  ✅ StepDef: +4 methods → ProductsStepDef.java
+
+[9/10] Running the generated scenarios (@GH-2)...
+  ⚠ 0/5 scenarios passed
+    ✗ Product catalogue - Adding a product with a title and price returns status 201
+      org.opentest4j.AssertionFailedError: [HTTP status. Body: <!DOCTYPE html>
+    ✗ Product catalogue - The response echoes the submitted title and price
+      io.restassured.path.json.exception.JsonPathException: Failed to parse the JSON document
+    ✗ Product catalogue - The new product is given id 195
+      io.restassured.path.json.exception.JsonPathException: Failed to parse the JSON document
+    ✗ Product catalogue - Adding a product without a title returns an error
+      org.opentest4j.AssertionFailedError: [HTTP status. Body: <!DOCTYPE html>
+    ✗ Product catalogue - Adding a product without a price returns an error
+      org.opentest4j.AssertionFailedError: [HTTP status. Body: <!DOCTYPE html>
+
+[9/10] Skipping PR (--no-pr)
+
+[10/10] Skipping story update (--no-story-update)
+
+============================================================
+✅ Done: GH-2 — Merchandiser can add a new product
+   Module   : products
+   Mode     : append
+   Scenarios: 5
+   PR       : (not raised)
+   Verified : 0/5 scenarios passed
+============================================================
+
+
+--- stderr ---

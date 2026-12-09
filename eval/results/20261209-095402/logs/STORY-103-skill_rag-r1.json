@@ -1,0 +1,184 @@
+{
+  "ok": true,
+  "story_id": "STORY-103",
+  "story_name": "Customer session can be refreshed with a refresh token",
+  "module": "auth",
+  "mode": "append",
+  "scenarios": 5,
+  "pr_url": null,
+  "story_url": "stories.json#STORY-103",
+  "feature_file": "/home/bhadr/.cache/ata-eval/worktree/src/test/resources/features/auth/auth.feature",
+  "stepdef_file": "/home/bhadr/.cache/ata-eval/worktree/src/test/java/com/demo/framework/stepdefinitions/auth/AuthStepDef.java",
+  "story_updated": false,
+  "verification": {
+    "ok": true,
+    "ran": true,
+    "passed": [
+      "Customer authentication - A valid refresh token returns status 200 with a new access token and refresh token",
+      "Customer authentication - The new access token can be used to read the customer profile",
+      "Customer authentication - A forged refresh token returns status 403 with message Invalid refresh token",
+      "Customer authentication - A refresh request without a token returns status 401 with message Refresh token required",
+      "Customer authentication - A refresh request with an expired refresh token returns status 403 with message Invalid refresh token"
+    ],
+    "failed": [],
+    "summary": "5/5 scenarios passed"
+  },
+  "validation": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "uncovered_steps": [],
+    "duplicate_steps": [],
+    "stats": {
+      "scenarios": 5,
+      "gherkin_steps": 27,
+      "new_methods": 5,
+      "covered": 27
+    }
+  },
+  "design_sources": [
+    {
+      "label": "D1",
+      "doc": "docs/design/00-overview.md",
+      "section": "Status-code policy",
+      "lines": [
+        27,
+        34
+      ],
+      "score": 0.1515,
+      "id": "docs/design/00-overview.md#status-code-policy#0"
+    },
+    {
+      "label": "D5",
+      "doc": "docs/design/auth-api.md",
+      "section": "Endpoints",
+      "lines": [
+        4,
+        15
+      ],
+      "score": 0.1568,
+      "id": "docs/design/auth-api.md#endpoints#0"
+    }
+  ],
+  "rag": {
+    "mode": "hybrid",
+    "passages": [
+      {
+        "label": "D1",
+        "doc": "docs/design/00-overview.md",
+        "section": "Status-code policy",
+        "lines": [
+          27,
+          34
+        ],
+        "score": 0.1515,
+        "id": "docs/design/00-overview.md#status-code-policy#0"
+      },
+      {
+        "label": "D2",
+        "doc": "docs/design/adr/ADR-002-jwt-sessions.md",
+        "section": "Decision",
+        "lines": [
+          3,
+          10
+        ],
+        "score": 0.1606,
+        "id": "docs/design/adr/ADR-002-jwt-sessions.md#decision#0"
+      },
+      {
+        "label": "D3",
+        "doc": "docs/design/adr/ADR-002-jwt-sessions.md",
+        "section": "Alternatives considered",
+        "lines": [
+          13,
+          14
+        ],
+        "score": 0.1519,
+        "id": "docs/design/adr/ADR-002-jwt-sessions.md#alternatives-considered#0"
+      },
+      {
+        "label": "D4",
+        "doc": "docs/design/adr/ADR-002-jwt-sessions.md",
+        "section": "Consequences",
+        "lines": [
+          17,
+          18
+        ],
+        "score": 0.1583,
+        "id": "docs/design/adr/ADR-002-jwt-sessions.md#consequences#0"
+      },
+      {
+        "label": "D5",
+        "doc": "docs/design/auth-api.md",
+        "section": "Endpoints",
+        "lines": [
+          4,
+          15
+        ],
+        "score": 0.1568,
+        "id": "docs/design/auth-api.md#endpoints#0"
+      },
+      {
+        "label": "D6",
+        "doc": "docs/design/auth/protected-resources.md",
+        "section": "Token lifetime",
+        "lines": [
+          20,
+          22
+        ],
+        "score": 0.1518,
+        "id": "docs/design/auth/protected-resources.md#token-lifetime#0"
+      }
+    ],
+    "cited": [
+      "D1",
+      "D5"
+    ],
+    "warnings": [],
+    "index": {
+      "documents": 23,
+      "chunks": 73,
+      "changed_files": 0,
+      "removed_files": 0,
+      "embedded_chunks": 0,
+      "vectors": 73,
+      "seconds": 0.01
+    },
+    "index_path": "/home/bhadr/scripts/Automated_Test_Agent/cache/rag_index-worktree-f1c3ec63.json",
+    "queries": 5,
+    "seconds": 3.09,
+    "tokens": 531
+  },
+  "metrics": {
+    "timings": {
+      "rag": 3.09,
+      "scenarios": 3.85,
+      "java": 2.66,
+      "validate": 2.22,
+      "verify": 14.46
+    },
+    "llm": {
+      "calls": 4,
+      "prompt_tokens": 7474,
+      "completion_tokens": 792,
+      "prompt_chars": 30426
+    },
+    "citations": {
+      "citations": 10,
+      "valid": 10,
+      "validity": 1.0
+    },
+    "first_pass_ok": false,
+    "uncovered_before_repair": 5,
+    "duplicates_before_repair": 0,
+    "reuse": {
+      "steps": 27,
+      "reused": 18,
+      "ratio": 0.667
+    },
+    "repaired": true,
+    "validation_ok": true,
+    "seconds": 28.25
+  },
+  "gherkin": "```gherkin\n# Source: docs/design/00-overview.md \u203a Status-code policy\n# Source: docs/design/auth-api.md \u203a Endpoints\n@STORY-103 @positive\nScenario: A valid refresh token returns status 200 with a new access token and refresh token\n  Given I am logged in as \"emilys\" with password \"emilyspass\"\n  When I refresh the session\n  Then the response status code should be 200\n  And the response field \"accessToken\" should not be empty\n  And the response field \"refreshToken\" should not be empty\n\n# Source: docs/design/00-overview.md \u203a Status-code policy\n# Source: docs/design/auth-api.md \u203a Endpoints\n@STORY-103 @positive\nScenario: The new access token can be used to read the customer profile\n  Given I am logged in as \"emilys\" with password \"emilyspass\"\n  When I refresh the session\n  And I use the access token from the response field \"accessToken\"\n  And I request my profile\n  Then the response status code should be 200\n  And the response field \"username\" should be \"emilys\"\n  And the response field \"id\" should be \"1\"\n\n# Source: docs/design/00-overview.md \u203a Status-code policy\n# Source: docs/design/auth-api.md \u203a Endpoints\n@STORY-103 @negative\nScenario: A forged refresh token returns status 403 with message Invalid refresh token\n  Given I am logged in as \"emilys\" with password \"emilyspass\"\n  And I set the refresh token to \"forged-token\"\n  When I refresh the session\n  Then the response status code should be 403\n  And the response message should be \"Invalid refresh token\"\n\n# Source: docs/design/00-overview.md \u203a Status-code policy\n# Source: docs/design/auth-api.md \u203a Endpoints\n@STORY-103 @negative\nScenario: A refresh request without a token returns status 401 with message Refresh token required\n  Given I am logged in as \"emilys\" with password \"emilyspass\"\n  And I remove the refresh token from the request\n  When I refresh the session\n  Then the response status code should be 401\n  And the response message should be \"Refresh token required\"\n\n# Source: docs/design/00-overview.md \u203a Status-code policy\n# Source: docs/design/auth-api.md \u203a Endpoints\n@STORY-103 @negative\nScenario: A refresh request with an expired refresh token returns status 403 with message Invalid refresh token\n  Given I am logged in as \"emilys\" with password \"emilyspass\"\n  And I set the refresh token to an expired token\n  When I refresh the session\n  Then the response status code should be 403\n  And the response message should be \"Invalid refresh token\"\n```"
+}

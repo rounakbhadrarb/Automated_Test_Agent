@@ -193,15 +193,21 @@ def _slug(text: str) -> str:
 
 
 def chunk_markdown(text: str, doc: str, module: str = "*", target_tokens: int = 350,
-                   max_tokens: int = 600, overlap_tokens: int = 50) -> list:
-    """Split one Markdown document into Chunks."""
+                   max_tokens: int = 600, overlap_tokens: int = 50, min_tokens: int = 25) -> list:
+    """Split one Markdown document into Chunks.
+
+    A section shorter than `min_tokens` (e.g. an "Owner / Status" line under the title) is not
+    emitted on its own but carried into the first chunk of the next section of the same document.
+    """
     meta, body, consumed = read_front_matter(text)
     module = meta.get("module", module)
     lines = body.split("\n")
     title = next((HEADING.match(l).group(2) for l in lines if HEADING.match(l)), doc)
     chunks = []
+    carry = None                                  # (text, first line) of a too-small section
+    sections = list(_sections(lines, consumed))
 
-    for crumbs, section_body in _sections(lines, consumed):
+    for s_no, (crumbs, section_body) in enumerate(sections):
         crumbs = crumbs or [title]
         if crumbs[0] != title:
             crumbs = [title] + crumbs
@@ -215,6 +221,13 @@ def chunk_markdown(text: str, doc: str, module: str = "*", target_tokens: int = 
             else:
                 blocks.append(b)
 
+        if blocks and s_no < len(sections) - 1 and \
+                sum(estimate_tokens(b.text) for b in blocks) < min_tokens and \
+                not any(b.kind in ("table", "code") for b in blocks):
+            text = "\n\n".join(b.text for b in blocks)
+            carry = (f"{carry[0]}\n\n{text}" if carry else text, carry[1] if carry else blocks[0].start)
+            continue
+
         group, overlap = [], ""
         n = 0
 
@@ -222,11 +235,14 @@ def chunk_markdown(text: str, doc: str, module: str = "*", target_tokens: int = 
             nonlocal group, overlap, n
             if not group:
                 return
-            parts = ([overlap] if overlap else []) + [b.text for b in group]
-            kind = group[0].kind if len(group) == 1 else "mixed"
+            nonlocal carry
+            parts = ([carry[0]] if carry else []) + ([overlap] if overlap else []) + [b.text for b in group]
+            kind = group[0].kind if len(group) == 1 and not carry else "mixed"
+            start = carry[1] if carry else group[0].start
+            carry = None
             chunks.append(Chunk(id=f"{doc}#{_slug(crumbs[-1])}#{n}", doc=doc, section=section,
                                 module=module, text="\n\n".join(parts),
-                                lines=(group[0].start, max(b.end or b.start for b in group)), kind=kind))
+                                lines=(start, max(b.end or b.start for b in group)), kind=kind))
             n += 1
             last = group[-1]
             overlap = _tail_sentences(last.text, overlap_tokens) if last.kind == "paragraph" and overlap_tokens else ""

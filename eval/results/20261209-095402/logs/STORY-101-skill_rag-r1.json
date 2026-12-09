@@ -1,0 +1,202 @@
+{
+  "ok": true,
+  "story_id": "STORY-101",
+  "story_name": "Shopper can browse products by category",
+  "module": "products",
+  "mode": "append",
+  "scenarios": 4,
+  "pr_url": null,
+  "story_url": "stories.json#STORY-101",
+  "feature_file": "/home/bhadr/.cache/ata-eval/worktree/src/test/resources/features/products/products.feature",
+  "stepdef_file": "/home/bhadr/.cache/ata-eval/worktree/src/test/java/com/demo/framework/stepdefinitions/products/ProductsStepDef.java",
+  "story_updated": false,
+  "verification": {
+    "ok": false,
+    "ran": true,
+    "passed": [
+      "Product catalogue - Verify requesting the \"smartphones\" category returns 16 products",
+      "Product catalogue - Verify requesting an unknown category returns an empty product list"
+    ],
+    "failed": [
+      {
+        "name": "Product catalogue - Verify the category list contains the slug \"smartphones\"",
+        "message": "java.lang.AssertionError: "
+      },
+      {
+        "name": "Product catalogue - Verify requesting an empty category slug returns an empty product list",
+        "message": "org.opentest4j.AssertionFailedError: [HTTP status. Body: {\"message\":\"Product with id 'category' not found\"}] "
+      }
+    ],
+    "summary": "2/4 scenarios passed"
+  },
+  "validation": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "uncovered_steps": [],
+    "duplicate_steps": [],
+    "stats": {
+      "scenarios": 4,
+      "gherkin_steps": 14,
+      "new_methods": 4,
+      "covered": 14
+    }
+  },
+  "design_sources": [
+    {
+      "label": "D2",
+      "doc": "docs/design/products-api.md",
+      "section": "Endpoints",
+      "lines": [
+        13,
+        22
+      ],
+      "score": 0.1286,
+      "id": "docs/design/products-api.md#endpoints#0"
+    },
+    {
+      "label": "D3",
+      "doc": "docs/design/products-api.md",
+      "section": "Business rules worth testing",
+      "lines": [
+        25,
+        29
+      ],
+      "score": 0.1224,
+      "id": "docs/design/products-api.md#business-rules-worth-testing#0"
+    },
+    {
+      "label": "D5",
+      "doc": "docs/design/products/catalogue-query-options.md",
+      "section": "Search and category counts",
+      "lines": [
+        37,
+        39
+      ],
+      "score": 0.1286,
+      "id": "docs/design/products/catalogue-query-options.md#search-and-category-counts#0"
+    }
+  ],
+  "rag": {
+    "mode": "hybrid",
+    "passages": [
+      {
+        "label": "D1",
+        "doc": "docs/design/products-api.md",
+        "section": "Product record (main fields)",
+        "lines": [
+          8,
+          9
+        ],
+        "score": 0.1202,
+        "id": "docs/design/products-api.md#product-record-main-fields#0"
+      },
+      {
+        "label": "D2",
+        "doc": "docs/design/products-api.md",
+        "section": "Endpoints",
+        "lines": [
+          13,
+          22
+        ],
+        "score": 0.1286,
+        "id": "docs/design/products-api.md#endpoints#0"
+      },
+      {
+        "label": "D3",
+        "doc": "docs/design/products-api.md",
+        "section": "Business rules worth testing",
+        "lines": [
+          25,
+          29
+        ],
+        "score": 0.1224,
+        "id": "docs/design/products-api.md#business-rules-worth-testing#0"
+      },
+      {
+        "label": "D4",
+        "doc": "docs/design/products/catalogue-query-options.md",
+        "section": "Background",
+        "lines": [
+          3,
+          8
+        ],
+        "score": 0.1229,
+        "id": "docs/design/products/catalogue-query-options.md#background#0"
+      },
+      {
+        "label": "D5",
+        "doc": "docs/design/products/catalogue-query-options.md",
+        "section": "Search and category counts",
+        "lines": [
+          37,
+          39
+        ],
+        "score": 0.1286,
+        "id": "docs/design/products/catalogue-query-options.md#search-and-category-counts#0"
+      },
+      {
+        "label": "D6",
+        "doc": "docs/design/release-notes.md",
+        "section": "2026.10 \u2014 Catalogue",
+        "lines": [
+          4,
+          5
+        ],
+        "score": 0.116,
+        "id": "docs/design/release-notes.md#2026-10-catalogue#0"
+      }
+    ],
+    "cited": [
+      "D2",
+      "D3",
+      "D5"
+    ],
+    "warnings": [],
+    "index": {
+      "documents": 23,
+      "chunks": 73,
+      "changed_files": 0,
+      "removed_files": 0,
+      "embedded_chunks": 0,
+      "vectors": 73,
+      "seconds": 0.01
+    },
+    "index_path": "/home/bhadr/scripts/Automated_Test_Agent/cache/rag_index-worktree-f1c3ec63.json",
+    "queries": 4,
+    "seconds": 2.28,
+    "tokens": 621
+  },
+  "metrics": {
+    "timings": {
+      "rag": 2.28,
+      "scenarios": 3.4,
+      "java": 2.29,
+      "validate": 2.88,
+      "verify": 8.26
+    },
+    "llm": {
+      "calls": 4,
+      "prompt_tokens": 7296,
+      "completion_tokens": 504,
+      "prompt_chars": 30234
+    },
+    "citations": {
+      "citations": 8,
+      "valid": 8,
+      "validity": 1.0
+    },
+    "first_pass_ok": false,
+    "uncovered_before_repair": 2,
+    "duplicates_before_repair": 0,
+    "reuse": {
+      "steps": 14,
+      "reused": 8,
+      "ratio": 0.571
+    },
+    "repaired": true,
+    "validation_ok": true,
+    "seconds": 21.1
+  },
+  "gherkin": "# Source: docs/design/products-api.md \u203a Endpoints\n# Source: docs/design/products/catalogue-query-options.md \u203a Search and category counts\n  @STORY-101 @positive\n  Scenario: Verify the category list contains the slug \"smartphones\"\n    When I request the product category list\n    Then the response list \"category-list\" should contain 24 items\n    And the response field \"category-list\" should not be empty\n    And the response field \"category-list\" should contain \"smartphones\"\n\n  # Source: docs/design/products-api.md \u203a Endpoints\n  # Source: docs/design/products-api.md \u203a Business rules worth testing\n  @STORY-101 @positive\n  Scenario: Verify requesting the \"smartphones\" category returns 16 products\n    When I request products in category \"smartphones\"\n    Then the response status code should be 200\n    And the response list \"products\" should contain 16 items\n    And every returned product should belong to category \"smartphones\"\n\n  # Source: docs/design/products-api.md \u203a Endpoints\n  # Source: docs/design/products-api.md \u203a Business rules worth testing\n  @STORY-101 @negative\n  Scenario: Verify requesting an unknown category returns an empty product list\n    When I request products in category \"unknown-category\"\n    Then the response status code should be 200\n    And the response list \"products\" should contain 0 items\n\n  # Source: docs/design/products-api.md \u203a Endpoints\n  # Source: docs/design/products-api.md \u203a Business rules worth testing\n  @STORY-101 @negative\n  Scenario: Verify requesting an empty category slug returns an empty product list\n    When I request products in category \"\"\n    Then the response status code should be 200\n    And the response list \"products\" should contain 0 items"
+}

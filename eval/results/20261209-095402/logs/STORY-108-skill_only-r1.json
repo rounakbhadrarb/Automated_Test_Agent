@@ -1,0 +1,84 @@
+{
+  "ok": true,
+  "story_id": "STORY-108",
+  "story_name": "Support agent sees everything linked to a customer",
+  "module": "users",
+  "mode": "create",
+  "scenarios": 7,
+  "pr_url": null,
+  "story_url": "stories.json#STORY-108",
+  "feature_file": "/home/bhadr/.cache/ata-eval/worktree/src/test/resources/features/users/users.feature",
+  "stepdef_file": "/home/bhadr/.cache/ata-eval/worktree/src/test/java/com/demo/framework/stepdefinitions/users/UsersStepDef.java",
+  "story_updated": false,
+  "verification": {
+    "ok": false,
+    "ran": true,
+    "passed": [
+      "Support agent sees everything linked to a customer - Verify requesting the carts of user 1 returns 1 cart with id 1",
+      "Support agent sees everything linked to a customer - Verify requesting the todos of user 1 returns 2 todos",
+      "Support agent sees everything linked to a customer - Verify filtering users by role admin returns 5 users",
+      "Support agent sees everything linked to a customer - Verify filtering users by address.city Phoenix returns 17 users",
+      "Support agent sees everything linked to a customer - Verify filtering users by an invalid role returns no users",
+      "Support agent sees everything linked to a customer - Verify filtering users by a non-existent city returns no users"
+    ],
+    "failed": [
+      {
+        "name": "Support agent sees everything linked to a customer - Verify sorting users by first name ascending shows Aaliyah first",
+        "message": "org.opentest4j.AssertionFailedError: [HTTP status. Body: {\"message\":\"Invalid user id 'sort'\"}] "
+      }
+    ],
+    "summary": "6/7 scenarios passed"
+  },
+  "validation": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "uncovered_steps": [],
+    "duplicate_steps": [],
+    "stats": {
+      "scenarios": 7,
+      "gherkin_steps": 22,
+      "new_methods": 4,
+      "covered": 22
+    }
+  },
+  "design_sources": [],
+  "rag": {
+    "mode": "off",
+    "passages": [],
+    "cited": [],
+    "warnings": []
+  },
+  "metrics": {
+    "timings": {
+      "rag": 0.0,
+      "scenarios": 6.21,
+      "java": 2.71,
+      "validate": 0.03,
+      "verify": 11.97
+    },
+    "llm": {
+      "calls": 3,
+      "prompt_tokens": 3069,
+      "completion_tokens": 666,
+      "prompt_chars": 12427
+    },
+    "citations": {
+      "citations": 0,
+      "valid": 0,
+      "validity": null
+    },
+    "first_pass_ok": true,
+    "uncovered_before_repair": 0,
+    "duplicates_before_repair": 0,
+    "reuse": {
+      "steps": 22,
+      "reused": 15,
+      "ratio": 0.682
+    },
+    "repaired": false,
+    "validation_ok": true,
+    "seconds": 22.91
+  },
+  "gherkin": "@STORY-108 @positive\nScenario: Verify requesting the carts of user 1 returns 1 cart with id 1\n  When I request the carts of user 1\n  Then the response status code should be 200\n  And the response list \"carts\" should contain 1 items\n  And the response field \"carts[0].id\" should be \"1\"\n\n@STORY-108 @positive\nScenario: Verify requesting the todos of user 1 returns 2 todos\n  When I request the todos of user 1\n  Then the response status code should be 200\n  And the response list \"todos\" should contain 2 items\n\n@STORY-108 @positive\nScenario: Verify filtering users by role admin returns 5 users\n  When I filter users by \"role\" with value \"admin\"\n  Then the response status code should be 200\n  And the response list \"users\" should contain 5 items\n\n@STORY-108 @positive\nScenario: Verify filtering users by address.city Phoenix returns 17 users\n  When I filter users by \"address.city\" with value \"Phoenix\"\n  Then the response status code should be 200\n  And the response list \"users\" should contain 17 items\n\n@STORY-108 @positive\nScenario: Verify sorting users by first name ascending shows Aaliyah first\n  When I sort users by \"firstName\" in ascending order\n  Then the response status code should be 200\n  And the response field \"users[0].firstName\" should be \"Aaliyah\"\n\n@STORY-108 @negative\nScenario: Verify filtering users by an invalid role returns no users\n  When I filter users by \"role\" with value \"invalidRole\"\n  Then the response status code should be 200\n  And the response list \"users\" should contain 0 items\n\n@STORY-108 @negative\nScenario: Verify filtering users by a non-existent city returns no users\n  When I filter users by \"address.city\" with value \"NonExistentCity\"\n  Then the response status code should be 200\n  And the response list \"users\" should contain 0 items"
+}

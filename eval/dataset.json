@@ -1,0 +1,139 @@
+{
+  "description": "Gold design-doc sections per story for the RAG evaluation. A section id is '<doc path>#<heading slug>'; a retrieved chunk is relevant if its id starts with one of them.",
+  "repo": "rounakbhadrarb/Demo_framework",
+  "stories": [
+    {
+      "id": "STORY-101",
+      "tracker": "local",
+      "module": "products",
+      "new_facts_only_in_docs": false,
+      "gold": [
+        "docs/design/products-api.md#endpoints",
+        "docs/design/products-api.md#business-rules-worth-testing",
+        "docs/design/products/catalogue-query-options.md#search-and-category-counts"
+      ]
+    },
+    {
+      "id": "STORY-102",
+      "tracker": "local",
+      "module": "products",
+      "new_facts_only_in_docs": false,
+      "gold": [
+        "docs/design/products-api.md#endpoints",
+        "docs/design/products-api.md#business-rules-worth-testing",
+        "docs/design/products/product-detail-and-reviews.md#partial-updates"
+      ]
+    },
+    {
+      "id": "STORY-103",
+      "tracker": "local",
+      "module": "auth",
+      "new_facts_only_in_docs": false,
+      "gold": [
+        "docs/design/auth-api.md#endpoints",
+        "docs/design/auth-api.md#security-rules-worth-testing",
+        "docs/design/adr/ADR-002-jwt-sessions.md#decision"
+      ]
+    },
+    {
+      "id": "STORY-104",
+      "tracker": "local",
+      "module": "users",
+      "new_facts_only_in_docs": false,
+      "gold": [
+        "docs/design/users-api.md#endpoints",
+        "docs/design/users-api.md#reference-data",
+        "docs/design/users/user-relations-and-filters.md#filtering",
+        "docs/design/users/user-relations-and-filters.md#sorting-and-search",
+        "docs/design/users/user-administration.md#validation-differences-to-remember"
+      ]
+    },
+    {
+      "id": "GH-1",
+      "tracker": "github",
+      "module": "carts",
+      "new_facts_only_in_docs": false,
+      "gold": [
+        "docs/design/carts-api.md#endpoints",
+        "docs/design/carts/cart-lifecycle.md#updating-a-cart-put-carts-id",
+        "docs/design/users/user-relations-and-filters.md#nested-collections"
+      ]
+    },
+    {
+      "id": "GH-2",
+      "tracker": "github",
+      "module": "products",
+      "new_facts_only_in_docs": false,
+      "gold": [
+        "docs/design/products-api.md#endpoints",
+        "docs/design/products-api.md#product-record-main-fields"
+      ]
+    },
+    {
+      "id": "STORY-105",
+      "tracker": "local",
+      "module": "products",
+      "new_facts_only_in_docs": true,
+      "gold": [
+        "docs/design/products/catalogue-query-options.md#sorting",
+        "docs/design/products/catalogue-query-options.md#field-selection",
+        "docs/design/products/catalogue-query-options.md#paging-rules"
+      ]
+    },
+    {
+      "id": "STORY-106",
+      "tracker": "local",
+      "module": "products",
+      "new_facts_only_in_docs": true,
+      "gold": [
+        "docs/design/products/product-detail-and-reviews.md#commercial-fields",
+        "docs/design/products/product-detail-and-reviews.md#reviews",
+        "docs/design/products/product-detail-and-reviews.md#partial-updates"
+      ]
+    },
+    {
+      "id": "STORY-107",
+      "tracker": "local",
+      "module": "carts",
+      "new_facts_only_in_docs": true,
+      "gold": [
+        "docs/design/carts/cart-lifecycle.md#creating-a-cart-post-carts-add",
+        "docs/design/carts/cart-lifecycle.md#updating-a-cart-put-carts-id",
+        "docs/design/carts-api.md#endpoints"
+      ]
+    },
+    {
+      "id": "STORY-108",
+      "tracker": "local",
+      "module": "users",
+      "new_facts_only_in_docs": true,
+      "gold": [
+        "docs/design/users/user-relations-and-filters.md#nested-collections",
+        "docs/design/users/user-relations-and-filters.md#filtering",
+        "docs/design/users/user-relations-and-filters.md#sorting-and-search"
+      ]
+    },
+    {
+      "id": "STORY-109",
+      "tracker": "local",
+      "module": "auth",
+      "new_facts_only_in_docs": true,
+      "gold": [
+        "docs/design/auth/protected-resources.md#token-rules",
+        "docs/design/auth/protected-resources.md#token-lifetime",
+        "docs/design/auth/protected-resources.md#login-failures",
+        "docs/design/auth-api.md#endpoints"
+      ]
+    },
+    {
+      "id": "STORY-110",
+      "tracker": "local",
+      "module": "users",
+      "new_facts_only_in_docs": true,
+      "gold": [
+        "docs/design/users/user-administration.md#operations",
+        "docs/design/users/user-administration.md#validation-differences-to-remember"
+      ]
+    }
+  ]
+}
