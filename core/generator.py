@@ -78,9 +78,10 @@ def _feature_header(feature_file_path: str) -> str:
 
 
 def generate_scenarios(story: dict, module: str, resolve_info: dict,
-                       existing_steps: list[str]) -> str:
+                       existing_steps: list[str], design_context: str = "") -> str:
     """
     Generate Gherkin scenarios for the story.
+    design_context: the "## DESIGN CONTEXT" block from stage 5 (RAG), or "" for a skill-only run.
     Returns the raw Gherkin text (scenarios only, no Feature: header).
     """
     skill = _load_skill(module)
@@ -133,6 +134,8 @@ Description: {story_desc[:600]}
 
 {existing_steps_text}
 
+{design_context}
+
 ## Task
 Generate Cucumber Gherkin scenarios for this story.
 {append_note}
@@ -144,11 +147,11 @@ Rules:
 4. Reuse a step from EXISTING STEPS only when it performs exactly the needed action (same endpoint / operation); if the action differs, write a new step that names it clearly (e.g. "I request the carts of user 33")
 5. New step names should follow the same naming style as existing steps
 6. {_style_rules()["gherkin"]}
-7. Use only facts stated in the story, acceptance criteria or skill file — never invent status codes or messages
+7. Use only facts stated in the story, acceptance criteria, skill file{" or DESIGN CONTEXT" if design_context else ""} — never invent status codes or messages
 8. Output ONLY the Gherkin scenario blocks — no explanations, no markdown fences
 
 Output format example:
-  @{story_id}
+{"  # Sources: D1, D2" + chr(10) if design_context else ""}  @{story_id}
   Scenario: Verify <description>
     Given <precondition>
     When <action>
@@ -158,7 +161,8 @@ Output format example:
 
 
 def generate_stepdef_methods(story: dict, module: str, resolve_info: dict,
-                              scenarios_text: str, existing_steps: list[str]) -> str:
+                              scenarios_text: str, existing_steps: list[str],
+                              design_context: str = "") -> str:
     """
     Generate Java @Step methods for new steps in the generated scenarios.
     Returns only the new method bodies (not the full class).
@@ -194,6 +198,8 @@ Name: {story_name}
 {scenarios_text}
 
 {existing_steps_text}
+
+{design_context}
 
 ## Task
 Generate Java step methods for ONLY the NEW steps in the scenarios above.

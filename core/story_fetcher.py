@@ -88,6 +88,8 @@ def coverage_comment(story_id: str, result: dict) -> str:
         lines.append(f"Pull request: {result['pr_url']}")
     if result.get("verification"):
         lines.append(f"Verification run: {result['verification']}")
+    if result.get("design_sources"):
+        lines.append("Design sources: " + "; ".join(f"{d['doc']} › {d['section']}" for d in result["design_sources"]))
     lines.append(f"Run them with tag @{story_id}. Generated {_now()}.")
     return "\n".join(lines)
 

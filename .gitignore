@@ -13,3 +13,6 @@ step_catalog.json
 # Real module skill files stay local; only the template is committed
 skills/*.md
 !skills/example.md
+
+# RAG index (rebuilt automatically)
+cache/

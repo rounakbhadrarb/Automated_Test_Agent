@@ -86,7 +86,7 @@ def _story_lines(stories):
 @mcp.tool()
 def generate_tests(story_id: str, module: str = None,
                    dry_run: bool = False, no_pr: bool = False,
-                   verify: bool = False, no_story_update: bool = False) -> str:
+                   verify: bool = False, no_story_update: bool = False, use_rag: bool = True) -> str:
     """Generate Cucumber BDD tests (.feature + Java StepDef) for a given
     Agile story. Fetches the story, classifies the test module, generates
     Gherkin scenarios and Java step methods, validates them, writes to the
@@ -100,6 +100,7 @@ def generate_tests(story_id: str, module: str = None,
         no_pr: If true, skip GitHub PR creation (files are written locally only).
         verify: If true, run the generated scenarios and report pass/fail.
         no_story_update: If true, do not write the result back to the story.
+        use_rag: If true (default), add passages retrieved from the design documents to the prompts.
     """
     result, output = _capture_stdout(
         run_story,
@@ -110,6 +111,7 @@ def generate_tests(story_id: str, module: str = None,
         no_story_update=no_story_update,
         verbose=True,
         verify=verify,
+        use_rag=use_rag,
     )
 
     summary_parts = [output]
@@ -122,10 +124,33 @@ def generate_tests(story_id: str, module: str = None,
             summary_parts.append(f"   PR        : {result['pr_url']}")
         if result.get("story_url"):
             summary_parts.append(f"   Story     : {result['story_url']}")
+        for d in result.get("design_sources") or []:
+            summary_parts.append(f"   Source    : {d['doc']} › {d['section']} (lines {d['lines'][0]}–{d['lines'][1]})")
     else:
         summary_parts.append(f"\n❌ Failed: {result.get('error', 'Unknown error')}")
 
     return "\n".join(summary_parts)
+
+
+@mcp.tool()
+def search_design_docs(query: str, module: str = None, k: int = 5) -> str:
+    """Search the project's design documents (the RAG index used by generate_tests).
+
+    Args:
+        query: Free text, e.g. 'carts of a user unknown user 404'.
+        module: Optional module name; restricts results to that module plus shared/global docs.
+        k: Number of passages to return.
+    """
+    from core.rag.index import load_index
+    from core.rag.retriever import retrieve
+    idx = load_index()
+    warnings = list(idx.warnings)
+    passages, mode = retrieve(idx, [query], module, "hybrid", top_k=k, warnings=warnings)
+    lines = [f"⚠ {w}" for w in warnings] + [f"{len(passages)} passage(s) ({mode})"]
+    for p in passages:
+        c = p.chunk
+        lines.append(f"\n[{p.label}] {c.doc} › {c.section} (lines {c.lines[0]}–{c.lines[1]}, score {p.score:.3f})\n{c.text}")
+    return "\n".join(lines)
 
 
 @mcp.tool()

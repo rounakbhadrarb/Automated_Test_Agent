@@ -58,9 +58,11 @@ def _copilot_cli_token() -> str:
     return tokens[0] if tokens else ""
 
 
-def settings() -> dict:
-    """Effective provider settings (url, key, headers, model...) after applying defaults."""
-    cfg = config.llm()
+def settings(cfg: dict = None, endpoint: str = "chat/completions") -> dict:
+    """Effective provider settings (url, key, headers, model...) after applying defaults.
+    `cfg` defaults to the "llm" section; the embeddings client passes its own section and
+    endpoint="embeddings"."""
+    cfg = cfg or config.llm()
     provider = cfg["provider"]
     if provider not in PROVIDERS:
         raise ValueError(f"Unknown llm.provider '{provider}'. Choose one of: {', '.join(PROVIDERS)}")
@@ -72,7 +74,9 @@ def settings() -> dict:
         if not url.endswith("/chat/completions"):
             url += "/chat/completions"
     if not url:
-        raise ValueError(f"llm.base_url is required for provider '{provider}'")
+        raise ValueError(f"base_url is required for provider '{provider}'")
+    if endpoint != "chat/completions":
+        url = url[: -len("chat/completions")] + endpoint
 
     key = cfg.get("api_key") or ""
     key_env = cfg.get("api_key_env") or preset.get("key_env")
@@ -81,19 +85,46 @@ def settings() -> dict:
     if not key and provider == "copilot":
         key = _copilot_cli_token()
     if not key and not preset.get("key_optional"):
-        raise RuntimeError(f"No API key for llm provider '{provider}' — set ${key_env} "
-                           f"(or llm.api_key_env in agent_config.json)")
+        raise RuntimeError(f"No API key for provider '{provider}' — set ${key_env} "
+                           f"(or api_key_env in agent_config.json)")
 
     return {
         "provider": provider,
         "url": url,
         "key": key,
         "headers": preset.get("headers", {}),
-        "model": cfg["model"],
+        "model": cfg.get("model", ""),
         "temperature": cfg.get("temperature", 0.2),
         "max_tokens": cfg.get("max_tokens", 3000),
         "timeout": cfg.get("timeout", 90),
     }
+
+
+def post_json(s: dict, body: dict) -> dict:
+    """POST an OpenAI-style request with the provider settings `s` and return the parsed reply."""
+    headers = {"Content-Type": "application/json", "User-Agent": "automated-test-agent/1.0", **s["headers"]}
+    if s["key"]:
+        headers["Authorization"] = f"Bearer {s['key']}"
+    req = urllib.request.Request(s["url"], json.dumps(body).encode(), headers, method="POST")
+    try:
+        with urllib.request.urlopen(req, timeout=s["timeout"]) as r:
+            raw = r.read().decode(errors="replace")
+    except urllib.error.HTTPError as e:
+        raise RuntimeError(f"{s['provider']} HTTP {e.code}: {e.read().decode()[:300]}") from e
+    try:
+        return json.loads(raw)
+    except ValueError:
+        raise RuntimeError(f"{s['provider']} returned an unexpected reply from {s['url']} "
+                           f"(a proxy or firewall may be intercepting it): {raw[:200]!r}") from None
+
+
+# Running totals for the current process (read by agent.py / the evaluation harness)
+USAGE = {"calls": 0, "prompt_tokens": 0, "completion_tokens": 0, "prompt_chars": 0}
+
+
+def reset_usage():
+    for k in USAGE:
+        USAGE[k] = 0
 
 
 def chat(prompt: str, system: str = None, max_tokens: int = None) -> str:
@@ -107,21 +138,16 @@ def chat(prompt: str, system: str = None, max_tokens: int = None) -> str:
         "temperature": s["temperature"],
         "max_tokens": max_tokens or s["max_tokens"],
     }
-    headers = {"Content-Type": "application/json", "User-Agent": "automated-test-agent/1.0", **s["headers"]}
-    if s["key"]:
-        headers["Authorization"] = f"Bearer {s['key']}"
-
-    req = urllib.request.Request(s["url"], json.dumps(body).encode(), headers, method="POST")
+    result = post_json(s, body)
+    usage = result.get("usage") or {} if isinstance(result, dict) else {}
+    USAGE["calls"] += 1
+    USAGE["prompt_chars"] += len(prompt) + len(system or "")
+    USAGE["prompt_tokens"] += int(usage.get("prompt_tokens") or 0)
+    USAGE["completion_tokens"] += int(usage.get("completion_tokens") or 0)
     try:
-        with urllib.request.urlopen(req, timeout=s["timeout"]) as r:
-            raw = r.read().decode(errors="replace")
-    except urllib.error.HTTPError as e:
-        raise RuntimeError(f"LLM {s['provider']} HTTP {e.code}: {e.read().decode()[:300]}") from e
-    try:
-        return (json.loads(raw)["choices"][0]["message"]["content"] or "").strip()
-    except (ValueError, KeyError, IndexError, TypeError):
-        raise RuntimeError(f"LLM {s['provider']} returned an unexpected reply from {s['url']} "
-                           f"(a proxy or firewall may be intercepting it): {raw[:200]!r}") from None
+        return (result["choices"][0]["message"]["content"] or "").strip()
+    except (KeyError, IndexError, TypeError):
+        raise RuntimeError(f"LLM {s['provider']} reply has no message: {str(result)[:200]}") from None
 
 
 def describe() -> str:

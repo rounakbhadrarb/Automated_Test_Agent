@@ -30,6 +30,13 @@
     "timeout": 900
   },
 
+  "rag": {
+    "enabled": true,
+    "sources": ["docs/design/**/*.md", "**/AGENTS.md"],
+    "embeddings": { "provider": "copilot", "model": "text-embedding-3-small" },
+    "retrieval": { "top_k": 6, "token_budget": 1800 }
+  },
+
   "trackers": [
     {
       "name": "Local story file",

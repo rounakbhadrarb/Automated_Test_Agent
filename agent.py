@@ -8,24 +8,27 @@ Usage:
   python3 agent.py --story GH-3 --dry-run
   python3 agent.py --story STORY-104 --module users
   python3 agent.py --auto --limit 2
+  python3 agent.py --story GH-1 --no-pr --rag-debug     # show the retrieved design context
+  python3 agent.py --story GH-1 --no-pr --no-rag        # skill files only (baseline)
 
 This is the orchestrator. For one story it runs:
   1. Fetch the story from its tracker (local JSON, GitHub Issues, Jira or MCP)
   2. Classify the test module
   3. Resolve the feature file (APPEND vs CREATE)
   4. Load the step catalog (module + shared steps)
-  5. Generate Gherkin scenarios        (LLM, guided by the skill files)
-  6. Generate Java step methods        (LLM)
-  7. Validate — dedupe, coverage check, one self-repair pass for missing steps
-  8. Write to the local test codebase
-  9. Raise a GitHub PR                 (--no-pr to skip)
- 10. Update the story with the result  (--no-story-update to skip)
+  5. Retrieve design context            (RAG over the design documents; --no-rag to skip)
+  6. Generate Gherkin scenarios         (LLM, guided by the skill files + design context)
+  7. Generate Java step methods         (LLM)
+  8. Validate — dedupe, coverage check, one self-repair pass for missing steps
+  9. Write to the local test codebase, optionally run the scenarios (--verify), raise a PR (--no-pr to skip)
+ 10. Update the story with the result   (--no-story-update to skip)
 """
 
 import argparse
 import json
 import os
 import sys
+import time
 from pathlib import Path
 
 # Make sure core/ is importable
@@ -37,11 +40,13 @@ from core.module_classifier import classify_module
 from core.feature_resolver import resolve
 from core.step_catalog import StepCatalog
 from core.generator import generate_scenarios, generate_stepdef_methods, generate_imports_needed
-from core.validator import validate, print_report, remove_duplicate_methods, extract_step_patterns
+from core.validator import validate, print_report, remove_duplicate_methods, extract_step_patterns, step_reuse
 from core.writer import append_to_feature, create_feature_file, append_to_stepdef, create_stepdef_file
 from core.pr_creator import create_pr
 from core.verifier import verify_story, print_verification
 from core import config
+from core import rag
+from core.rag.context import DesignContext, pr_section
 
 
 def _keyword_of(step_text: str, gherkin: str) -> str:
@@ -58,11 +63,19 @@ def _keyword_of(step_text: str, gherkin: str) -> str:
 
 def run_story(story_id: str, force_module: str = None,
               dry_run: bool = False, no_pr: bool = False,
-              no_story_update: bool = False, verbose: bool = True, verify: bool = False) -> dict:
+              no_story_update: bool = False, verbose: bool = True, verify: bool = False,
+              use_rag: bool = True, rag_debug: bool = False) -> dict:
     """
     Full end-to-end flow for a single story.
-    Returns a result dict.
+    Returns a result dict (also used by the evaluation harness, see "metrics" and "rag").
     """
+    run_started = time.time()
+    llm.reset_usage()
+    timings = {}
+    metrics = {"timings": timings, "llm": llm.USAGE}
+
+    def tick(name, since):
+        timings[name] = round(time.time() - since, 2)
     print(f"\n{'='*60}")
     print(f"🔍 Automated Test Agent — Processing: {story_id}")
     print(f"{'='*60}")
@@ -119,22 +132,56 @@ def run_story(story_id: str, force_module: str = None,
     all_steps = catalog.all_steps()
     print(f"  Reusable steps for {module} (incl. shared): {len(existing_steps)} · whole suite: {len(all_steps)}")
 
-    # ── STEP 5: Generate scenarios ──────────────────────────────────────
-    print(f"\n[5/10] Generating Gherkin scenarios...")
+    # ── STEP 5: Retrieve design context (RAG) ──────────────────────────
+    print(f"\n[5/10] Retrieving design context...")
+    t = time.time()
+    if use_rag:
+        design = rag.build_context(story_name, story_desc, acs, module)
+        idx = design.stats.get("index", {})
+        if idx:
+            refreshed = idx.get("changed_files", 0)
+            print(f"  Index   : {idx.get('chunks', 0)} chunks from {idx.get('documents', 0)} documents "
+                  f"({design.mode}{f', refreshed {refreshed} file(s)' if refreshed else ''})")
+        for w in design.warnings:
+            print(f"  ⚠ {w}")
+        for p in design.passages:
+            print(f"  {p.label} {p.score:.3f} {p.chunk.doc} › {p.chunk.section.split(' › ', 1)[-1]}")
+        if not design.passages:
+            print("  No design context — continuing with the skill files only")
+        if rag_debug and design.passages:
+            print("\n" + design.gherkin_block() + "\n")
+    else:
+        design = DesignContext(mode="off")
+        print("  Skipped (--no-rag) — skill files only")
+    tick("rag", t)
+
+    # ── STEP 6: Generate scenarios ──────────────────────────────────────
+    print(f"\n[6/10] Generating Gherkin scenarios...")
+    t = time.time()
     try:
-        scenarios_text = generate_scenarios(story, module, resolve_info, existing_steps)
+        raw_scenarios = generate_scenarios(story, module, resolve_info, existing_steps,
+                                           design_context=design.gherkin_block())
+        scenarios_text, citation_warnings = design.apply_citations(raw_scenarios)
+        metrics["citations"] = design.citation_stats(raw_scenarios)
         scenario_count = scenarios_text.count("Scenario:")
         print(f"  Generated {scenario_count} scenarios")
+        if design.passages:
+            print(f"  Design sources cited: {', '.join(design.cited) or 'none'}")
+        for w in citation_warnings:
+            print(f"  ⚠ {w}")
         if verbose:
             print("\n" + scenarios_text[:1000] + ("..." if len(scenarios_text) > 1000 else ""))
     except Exception as e:
-        return {"ok": False, "error": f"Scenario generation failed: {e}"}
+        return {"ok": False, "error": f"Scenario generation failed: {e}", "rag": design.to_dict()}
+    tick("scenarios", t)
 
-    # ── STEP 6: Generate step methods ──────────────────────────────────
-    print(f"\n[6/10] Generating Java step methods...")
+    # ── STEP 7: Generate step methods ──────────────────────────────────
+    print(f"\n[7/10] Generating Java step methods...")
+    t = time.time()
     try:
         methods_text = generate_stepdef_methods(
-            story, module, resolve_info, scenarios_text, existing_steps
+            story, module, resolve_info, scenarios_text, existing_steps,
+            design_context=design.prompt_block
         )
         method_count = methods_text.count("@Given") + methods_text.count("@When") + \
                        methods_text.count("@Then") + methods_text.count("@And")
@@ -142,14 +189,21 @@ def run_story(story_id: str, force_module: str = None,
         if verbose:
             print("\n" + methods_text[:1000] + ("..." if len(methods_text) > 1000 else ""))
     except Exception as e:
-        return {"ok": False, "error": f"Method generation failed: {e}"}
+        return {"ok": False, "error": f"Method generation failed: {e}", "rag": design.to_dict()}
+    tick("java", t)
 
-    # ── STEP 7: Validate (dedupe + one self-repair pass) ───────────────
-    print(f"\n[7/10] Validating...")
+    # ── STEP 8: Validate (dedupe + one self-repair pass) ───────────────
+    print(f"\n[8/10] Validating...")
+    t = time.time()
     methods_text, removed = remove_duplicate_methods(methods_text, all_steps)
     if removed:
         print(f"  Removed {len(removed)} generated method(s) that already exist: {removed}")
     validation = validate(scenarios_text, methods_text, existing_steps, story_id, all_steps)
+    metrics["first_pass_ok"] = validation["ok"]
+    metrics["uncovered_before_repair"] = len(validation["uncovered_steps"])
+    metrics["duplicates_before_repair"] = len(validation["duplicate_steps"])
+    metrics["reuse"] = step_reuse(scenarios_text, list(dict.fromkeys(all_steps + existing_steps)))
+    metrics["repaired"] = False
     if validation["uncovered_steps"] and not validation["duplicate_steps"]:
         missing = validation["uncovered_steps"]
         print(f"  {len(missing)} step(s) have no Java method — asking the LLM to repair...")
@@ -159,18 +213,27 @@ def run_story(story_id: str, force_module: str = None,
                 "  Scenario: steps still missing an implementation\n" + "\n".join(
                     f"    {_keyword_of(m, scenarios_text)} {m}" for m in missing),
                 existing_steps + extract_step_patterns(methods_text),
+                design_context=design.prompt_block,
             )
+            metrics["repaired"] = True
             methods_text, _ = remove_duplicate_methods(methods_text.rstrip() + "\n\n" + extra, all_steps)
             validation = validate(scenarios_text, methods_text, existing_steps, story_id, all_steps)
         except Exception as e:
             print(f"  ⚠ Repair attempt failed: {e}")
+    for w in citation_warnings:
+        validation["warnings"].append(w)
     print_report(validation)
+    tick("validate", t)
+    metrics["validation_ok"] = validation["ok"]
     if not validation["ok"]:
         print("  ❌ Validation failed — aborting write")
-        return {"ok": False, "error": "Validation failed", "validation": validation}
+        metrics["seconds"] = round(time.time() - run_started, 2)
+        return {"ok": False, "error": "Validation failed", "story_id": story_id, "module": module,
+                "validation": validation, "rag": design.to_dict(), "metrics": metrics,
+                "scenarios": scenarios_text.count("Scenario:")}
 
-    # ── STEP 8: Write to codebase ──────────────────────────────────────
-    print(f"\n[8/10] Writing to codebase{'  [DRY RUN]' if dry_run else ''}...")
+    # ── STEP 9: Write to codebase, verify, raise PR ────────────────────
+    print(f"\n[9/10] Writing to codebase{'  [DRY RUN]' if dry_run else ''}...")
     modified_files = []
 
     # Get new imports
@@ -248,12 +311,16 @@ def run_story(story_id: str, force_module: str = None,
     # ── Optional: run the generated scenarios (--verify) ─────────────
     verification = None
     if verify and not dry_run and modified_files:
-        print(f"\n[8b] Running the generated scenarios (@{story_id})...")
+        print(f"\n[9/10] Running the generated scenarios (@{story_id})...")
+        t = time.time()
         verification = verify_story(story_id)
         print_verification(verification)
+        tick("verify", t)
     verification_text = (verification or {}).get("summary") or (verification or {}).get("error", "")
 
-    # ── STEP 9: Raise PR ───────────────────────────────────────────────
+    design_sources = design.sources()
+
+    # ── Raise PR ───────────────────────────────────────────────────────
     pr_url = None
     if not no_pr and modified_files:
         print(f"\n[9/10] Raising GitHub PR{'  [DRY RUN]' if dry_run else ''}...")
@@ -267,6 +334,7 @@ def run_story(story_id: str, force_module: str = None,
             dry_run=dry_run,
             story_url=story.get("URL", ""),
             verification=verification_text,
+            design_sources=design_sources,
         )
         if pr_result["ok"]:
             pr_url = pr_result["pr_url"]
@@ -289,6 +357,7 @@ def run_story(story_id: str, force_module: str = None,
             story_update = client.record_test_coverage(story_id, {
                 "module": module, "mode": mode, "scenarios": scenarios_text.count("Scenario"),
                 "feature_file": feature_rel, "pr_url": pr_url, "verification": verification_text,
+                "design_sources": design_sources,
             })
             if story_update.get("ok"):
                 print(f"  ✅ Story updated → {story_update.get('where')}")
@@ -304,7 +373,10 @@ def run_story(story_id: str, force_module: str = None,
     print(f"   PR       : {pr_url or '(not raised)'}")
     if verification_text:
         print(f"   Verified : {verification_text}")
+    if design_sources:
+        print("   Sources  : " + "; ".join(f"{d['doc']} › {d['section']}" for d in design_sources))
     print(f"{'='*60}\n")
+    metrics["seconds"] = round(time.time() - run_started, 2)
 
     return {
         "ok": True,
@@ -320,10 +392,13 @@ def run_story(story_id: str, force_module: str = None,
         "story_updated": bool(story_update and story_update.get("ok")),
         "verification": verification,
         "validation": validation,
+        "design_sources": design_sources,
+        "rag": design.to_dict(),
+        "metrics": metrics,
     }
 
 
-def run_auto(dry_run=False, no_pr=False, limit=5, no_story_update=False, verify=False):
+def run_auto(dry_run=False, no_pr=False, limit=5, no_story_update=False, verify=False, use_rag=True):
     """Discover testing stories without coverage in every tracker and process them."""
     print(f"\n🔎 Auto-discovering testing stories without coverage (limit={limit})...")
     candidates = []
@@ -348,7 +423,7 @@ def run_auto(dry_run=False, no_pr=False, limit=5, no_story_update=False, verify=
         story_id = story.get("BusinessID")
         if story_id:
             results.append(run_story(story_id, dry_run=dry_run, no_pr=no_pr,
-                                     no_story_update=no_story_update, verify=verify))
+                                     no_story_update=no_story_update, verify=verify, use_rag=use_rag))
     return results
 
 
@@ -389,6 +464,12 @@ def main():
                         help="Skip updating the Agile story")
     parser.add_argument("--verify", action="store_true",
                         help="After writing, run the story's scenarios (verify.command) and report the result")
+    parser.add_argument("--no-rag", action="store_true",
+                        help="Do not retrieve design context (skill files only — the evaluation baseline)")
+    parser.add_argument("--rag-debug", action="store_true",
+                        help="Print the full design-context block that is added to the prompts")
+    parser.add_argument("--json-out", metavar="FILE",
+                        help="Write the result dict (incl. metrics) to FILE as JSON")
     parser.add_argument("--quiet", action="store_true",
                         help="Suppress generated content preview")
     parser.add_argument("--limit", type=int, default=3,
@@ -407,13 +488,17 @@ def main():
             no_story_update=args.no_story_update,
             verbose=not args.quiet,
             verify=args.verify,
+            use_rag=not args.no_rag,
+            rag_debug=args.rag_debug,
         )
+        if args.json_out:
+            Path(args.json_out).write_text(json.dumps(result, indent=2, default=str))
         if not result["ok"]:
             print(f"\n❌ {result.get('error')}")
         sys.exit(0 if result["ok"] else 1)
     elif args.auto:
         run_auto(dry_run=args.dry_run, no_pr=args.no_pr, limit=args.limit,
-                 no_story_update=args.no_story_update, verify=args.verify)
+                 no_story_update=args.no_story_update, verify=args.verify, use_rag=not args.no_rag)
 
 
 if __name__ == "__main__":

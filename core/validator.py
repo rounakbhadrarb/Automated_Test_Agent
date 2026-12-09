@@ -247,6 +247,14 @@ def validate(scenarios_text: str, methods_text: str,
     }
 
 
+def step_reuse(scenarios_text: str, known_steps: list[str]) -> dict:
+    """How many Gherkin steps are served by step definitions that already existed."""
+    steps = _extract_step_texts(scenarios_text)
+    reused = sum(1 for st in steps if any(_regex_matches_step(r, st) for r in known_steps))
+    return {"steps": len(steps), "reused": reused,
+            "ratio": round(reused / len(steps), 3) if steps else None}
+
+
 def print_report(result: dict):
     print(f"\n{'='*50}")
     print(f"Validation: {'✅ PASS' if result['ok'] else '❌ FAIL'}")

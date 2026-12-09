@@ -13,7 +13,8 @@ Relative paths:
   - paths.test_module, paths.skills_dir, paths.design_docs_dir and a json tracker's
     "path" are resolved against repo_root.
 
-A few values can be overridden from the environment (GITHUB_REPO, GITHUB_TOKEN).
+A few values can be overridden from the environment (GITHUB_REPO, GITHUB_TOKEN, and
+AGENT_REPO_ROOT, which points the agent at another checkout such as an evaluation worktree).
 """
 import json
 import os
@@ -56,6 +57,9 @@ def _paths() -> dict:
 
 
 def repo_root() -> Path:
+    override = os.environ.get("AGENT_REPO_ROOT", "").strip()
+    if override:
+        return Path(override).expanduser().resolve()
     return _resolve(_paths()["repo_root"], config_file().parent)
 
 
@@ -86,9 +90,33 @@ def skills_dir() -> Path:
 
 
 def design_docs_dir() -> Path | None:
-    """Design documents for the planned RAG stage (not used by the pipeline yet)."""
     value = _paths().get("design_docs_dir")
     return repo_path(value) if value else None
+
+
+RAG_DEFAULTS = {
+    "enabled": True,
+    "sources": ["docs/design/**/*.md", "**/AGENTS.md"],
+    "exclude": ["build/**", ".gradle/**", "node_modules/**", ".git/**"],
+    "module_map": {},
+    "chunk": {"target_tokens": 350, "max_tokens": 600, "overlap_tokens": 50},
+    "retrieval": {"candidates": 20, "rrf_k": 60, "top_k": 6, "token_budget": 1800,
+                  "max_per_section": 2, "dense_weight": 1.0, "bm25_weight": 1.0},
+    "embeddings": {"provider": "copilot", "model": "text-embedding-3-small", "batch_size": 64},
+    "index_file": "cache/rag_index.json",
+}
+
+
+def rag() -> dict:
+    """RAG settings with defaults; nested sections are merged key by key."""
+    user = load().get("rag", {})
+    merged = {**RAG_DEFAULTS, **user}
+    for section in ("chunk", "retrieval", "embeddings"):
+        merged[section] = {**RAG_DEFAULTS[section], **user.get(section, {})}
+    if "sources" not in user and design_docs_dir():
+        rel = os.path.relpath(design_docs_dir(), repo_root())
+        merged["sources"] = [f"{rel}/**/*.md", "**/AGENTS.md"]
+    return merged
 
 
 def modules() -> dict:
