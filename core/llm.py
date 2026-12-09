@@ -114,10 +114,14 @@ def chat(prompt: str, system: str = None, max_tokens: int = None) -> str:
     req = urllib.request.Request(s["url"], json.dumps(body).encode(), headers, method="POST")
     try:
         with urllib.request.urlopen(req, timeout=s["timeout"]) as r:
-            result = json.loads(r.read().decode())
+            raw = r.read().decode(errors="replace")
     except urllib.error.HTTPError as e:
         raise RuntimeError(f"LLM {s['provider']} HTTP {e.code}: {e.read().decode()[:300]}") from e
-    return (result["choices"][0]["message"]["content"] or "").strip()
+    try:
+        return (json.loads(raw)["choices"][0]["message"]["content"] or "").strip()
+    except (ValueError, KeyError, IndexError, TypeError):
+        raise RuntimeError(f"LLM {s['provider']} returned an unexpected reply from {s['url']} "
+                           f"(a proxy or firewall may be intercepting it): {raw[:200]!r}") from None
 
 
 def describe() -> str:
