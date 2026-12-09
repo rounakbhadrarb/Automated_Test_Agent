@@ -1,0 +1,7 @@
+# Automated Test Agent — Python dependencies
+#
+# The CLI (agent.py) and everything under core/ use the Python standard library only.
+# The MCP server (mcp_server.py) needs the official MCP Python SDK:
+mcp>=1.0
+#
+# Python 3.10+ required (uses list[str] / str | None type hints)

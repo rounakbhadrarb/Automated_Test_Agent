@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.venv/
+
+# Local configuration (copy from the *.example.* files)
+agent_config.json
+config.env
+.mcp.json
+
+# Generated from the target test suite — rebuild with: python3 -m core.step_catalog --refresh
+step_catalog.json
+
+# Real module skill files stay local; only the template is committed
+skills/*.md
+!skills/example.md

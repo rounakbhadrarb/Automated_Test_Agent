@@ -1,0 +1,95 @@
+{
+  "paths": {
+    "repo_root": "~/work/my-product",
+    "test_module": "tests/acceptance-tests",
+    "features_dir": "src/test/resources/features",
+    "java_dir": "src/test/java",
+    "base_package": "com.example.tests"
+  },
+
+  "github": {
+    "repo": "your-org/your-repo"
+  },
+
+  "llm": {
+    "model": "gpt-4o",
+    "persona": "a senior QA automation engineer"
+  },
+
+  "trackers": [
+    {
+      "name": "Story tracker",
+      "url": "https://tracker-mcp.example.com",
+      "id_pattern": "^US-\\d+$",
+      "get_story": {
+        "tool": "get_user_story",
+        "id_argument": "storyId",
+        "result_list_key": "results"
+      },
+      "fields": {
+        "name": "Name",
+        "description": "Description",
+        "status": "Status",
+        "category": "Category",
+        "priority": "Priority",
+        "story_points": "StoryPoints",
+        "acceptance_criteria": "AcceptanceCriteria",
+        "acceptance_criteria_item_key": "Criteria"
+      },
+      "search": {
+        "tool": "search_user_stories",
+        "arguments": {
+          "category": "Automated Test",
+          "pageSize": 50
+        },
+        "result_list_key": "data",
+        "id_field": "ID",
+        "coverage_field": "TestCoverage",
+        "open_statuses": ["Ready", "Planned"]
+      }
+    }
+  ],
+
+  "default_module": "orders",
+
+  "modules": {
+    "orders": {
+      "description": "Order creation, update, cancellation and order-history APIs.",
+      "keywords": ["order", "checkout", "cart", "cancel order"],
+      "module_dir": "orders",
+      "java_package": "com.example.tests.orders.stepdefinitions",
+      "default_feature": "src/test/resources/features/orders/Orders.feature",
+      "default_stepdef": "src/test/java/com/example/tests/orders/stepdefinitions/OrdersStepDef.java",
+      "util_file": "src/test/java/com/example/tests/orders/util/OrdersApiHelper.java",
+      "variants": [
+        {
+          "keywords": ["refund", "return"],
+          "feature": "src/test/resources/features/orders/Refunds.feature",
+          "stepdef": "src/test/java/com/example/tests/orders/stepdefinitions/RefundsStepDef.java"
+        }
+      ]
+    },
+    "payments": {
+      "description": "Payment authorisation, capture, failures and retries.",
+      "keywords": ["payment", "invoice", "capture", "authorisation", "authorization"],
+      "module_dir": "payments",
+      "java_package": "com.example.tests.payments.stepdefinitions",
+      "default_feature": "src/test/resources/features/payments/Payments.feature",
+      "default_stepdef": "src/test/java/com/example/tests/payments/stepdefinitions/PaymentsStepDef.java",
+      "util_file": "src/test/java/com/example/tests/payments/util/PaymentsApiHelper.java"
+    }
+  },
+
+  "stepdef_template": {
+    "header": "",
+    "imports": [
+      "import io.cucumber.java.en.Given;",
+      "import io.cucumber.java.en.When;",
+      "import io.cucumber.java.en.Then;",
+      "import io.cucumber.java.en.And;",
+      "import org.junit.Assert;"
+    ],
+    "class_annotations": [],
+    "base_class": ""
+  }
+}
