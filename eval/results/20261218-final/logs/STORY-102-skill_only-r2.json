@@ -1,0 +1,82 @@
+{
+  "ok": true,
+  "story_id": "STORY-102",
+  "story_name": "Merchandiser can update and delete a product",
+  "module": "products",
+  "mode": "append",
+  "scenarios": 5,
+  "pr_url": null,
+  "story_url": "stories.json#STORY-102",
+  "feature_file": "/home/bhadr/.cache/ata-eval/worktree/src/test/resources/features/products/products.feature",
+  "stepdef_file": "/home/bhadr/.cache/ata-eval/worktree/src/test/java/com/demo/framework/stepdefinitions/products/ProductsStepDef.java",
+  "story_updated": false,
+  "verification": {
+    "ok": false,
+    "ran": true,
+    "passed": [
+      "Product catalogue - Updating the price of product 1 to 12.5",
+      "Product catalogue - Updating a product that does not exist",
+      "Product catalogue - Deleting product 1",
+      "Product catalogue - Deleting a product that does not exist"
+    ],
+    "failed": [
+      {
+        "name": "Product catalogue - Updating a product with invalid price",
+        "message": "org.opentest4j.AssertionFailedError: [HTTP status. Body: {\"id\":1,\"title\":\"Essence Mascara Lash Princess\",\"price\":-5,\"discountPercentage\":10.48,\"stock\":99,\"rating\":2.56,\"images\":[\"https://cdn.dummyjson"
+      }
+    ],
+    "summary": "4/5 scenarios passed"
+  },
+  "validation": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "uncovered_steps": [],
+    "duplicate_steps": [],
+    "stats": {
+      "scenarios": 5,
+      "gherkin_steps": 16,
+      "new_methods": 2,
+      "covered": 16
+    }
+  },
+  "design_sources": [],
+  "rag": {
+    "mode": "off",
+    "passages": [],
+    "cited": [],
+    "warnings": []
+  },
+  "metrics": {
+    "timings": {
+      "rag": 0.0,
+      "scenarios": 3.98,
+      "java": 3.11,
+      "validate": 0.01,
+      "verify": 9.38
+    },
+    "llm": {
+      "calls": 3,
+      "prompt_tokens": 3232,
+      "completion_tokens": 425,
+      "prompt_chars": 13300
+    },
+    "citations": {
+      "citations": 0,
+      "valid": 0,
+      "validity": null
+    },
+    "first_pass_ok": true,
+    "uncovered_before_repair": 0,
+    "duplicates_before_repair": 0,
+    "reuse": {
+      "steps": 16,
+      "reused": 11,
+      "ratio": 0.688
+    },
+    "repaired": false,
+    "validation_ok": true,
+    "seconds": 18.86
+  },
+  "gherkin": "@STORY-102 @positive\n  Scenario: Updating the price of product 1 to 12.5\n    Given I request the product with id \"1\"\n    When I update the price of product with id \"1\" to 12.5\n    Then the response status code should be 200\n    And the response field \"price\" should be 12.5\n\n  @STORY-102 @negative\n  Scenario: Updating a product that does not exist\n    When I update the price of product with id \"99999\" to 12.5\n    Then the response status code should be 404\n    And the response message should be \"Product with id '99999' not found\"\n\n  @STORY-102 @positive\n  Scenario: Deleting product 1\n    Given I request the product with id \"1\"\n    When I delete the product with id \"1\"\n    Then the response status code should be 200\n    And the response field \"isDeleted\" should be true\n\n  @STORY-102 @negative\n  Scenario: Deleting a product that does not exist\n    When I delete the product with id \"99999\"\n    Then the response status code should be 404\n\n  @STORY-102 @negative\n  Scenario: Updating a product with invalid price\n    When I update the price of product with id \"1\" to -5.0\n    Then the response status code should be 400\n    And the response message should be \"Invalid price value\""
+}

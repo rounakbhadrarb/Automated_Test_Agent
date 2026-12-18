@@ -1,0 +1,86 @@
+{
+  "ok": true,
+  "story_id": "STORY-109",
+  "story_name": "Signed-in customer reads protected resources",
+  "module": "auth",
+  "mode": "append",
+  "scenarios": 6,
+  "pr_url": null,
+  "story_url": "stories.json#STORY-109",
+  "feature_file": "/home/bhadr/.cache/ata-eval/worktree/src/test/resources/features/auth/auth.feature",
+  "stepdef_file": "/home/bhadr/.cache/ata-eval/worktree/src/test/java/com/demo/framework/stepdefinitions/auth/AuthStepDef.java",
+  "story_updated": false,
+  "verification": {
+    "ok": false,
+    "ran": true,
+    "passed": [
+      "Customer authentication - Verify that requesting the protected cart 1 without a token returns status 401 with message Access Token is required",
+      "Customer authentication - Verify that requesting a protected resource with a malformed token returns status 401 with message Invalid/Expired Token!",
+      "Customer authentication - Verify that logging in with an unknown username returns status 400 with message Invalid credentials",
+      "Customer authentication - Verify that requesting a protected resource with an expired token returns status 401 with message Invalid/Expired Token!"
+    ],
+    "failed": [
+      {
+        "name": "Customer authentication - Verify that requesting the protected product 1 with a valid token returns Essence Mascara Lash Princess",
+        "message": "org.opentest4j.AssertionFailedError: [HTTP status. Body: {\"message\":\"Invalid/Expired Token!\"}] "
+      },
+      {
+        "name": "Customer authentication - Verify that the current-user call for emilys returns user id 1 with role admin",
+        "message": "org.opentest4j.AssertionFailedError: "
+      }
+    ],
+    "summary": "4/6 scenarios passed"
+  },
+  "validation": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "uncovered_steps": [],
+    "duplicate_steps": [],
+    "stats": {
+      "scenarios": 6,
+      "gherkin_steps": 24,
+      "new_methods": 2,
+      "covered": 24
+    }
+  },
+  "design_sources": [],
+  "rag": {
+    "mode": "off",
+    "passages": [],
+    "cited": [],
+    "warnings": []
+  },
+  "metrics": {
+    "timings": {
+      "rag": 0.0,
+      "scenarios": 4.46,
+      "java": 3.03,
+      "validate": 0.03,
+      "verify": 11.64
+    },
+    "llm": {
+      "calls": 3,
+      "prompt_tokens": 3499,
+      "completion_tokens": 632,
+      "prompt_chars": 14585
+    },
+    "citations": {
+      "citations": 0,
+      "valid": 0,
+      "validity": null
+    },
+    "first_pass_ok": true,
+    "uncovered_before_repair": 0,
+    "duplicates_before_repair": 0,
+    "reuse": {
+      "steps": 24,
+      "reused": 20,
+      "ratio": 0.833
+    },
+    "repaired": false,
+    "validation_ok": true,
+    "seconds": 21.15
+  },
+  "gherkin": "@STORY-109 @positive\n  Scenario: Verify that requesting the protected product 1 with a valid token returns Essence Mascara Lash Princess\n    Given I am logged in as \"emilys\" with password \"emilyspass\"\n    When I use the access token \"accessToken\"\n    And I request the protected product 1\n    Then the response status code should be 200\n    And the response field \"productName\" should be \"Essence Mascara Lash Princess\"\n\n  @STORY-109 @negative\n  Scenario: Verify that requesting the protected cart 1 without a token returns status 401 with message Access Token is required\n    When I request the protected cart 1 without an access token\n    Then the response status code should be 401\n    And the response message should be \"Access Token is required\"\n\n  @STORY-109 @negative\n  Scenario: Verify that requesting a protected resource with a malformed token returns status 401 with message Invalid/Expired Token!\n    Given I use the access token \"malformedToken\"\n    When I request the protected product 1\n    Then the response status code should be 401\n    And the response message should be \"Invalid/Expired Token!\"\n\n  @STORY-109 @positive\n  Scenario: Verify that the current-user call for emilys returns user id 1 with role admin\n    Given I am logged in as \"emilys\" with password \"emilyspass\"\n    When I request my profile\n    Then the response status code should be 200\n    And the response field \"userId\" should be \"1\"\n    And the response field \"role\" should be \"admin\"\n\n  @STORY-109 @negative\n  Scenario: Verify that logging in with an unknown username returns status 400 with message Invalid credentials\n    When I log in with username \"unknownUser\" and password \"wrongPassword\"\n    Then the response status code should be 400\n    And the response message should be \"Invalid credentials\"\n\n  @STORY-109 @negative\n  Scenario: Verify that requesting a protected resource with an expired token returns status 401 with message Invalid/Expired Token!\n    Given I use the access token \"expiredToken\"\n    When I request the protected product 1\n    Then the response status code should be 401\n    And the response message should be \"Invalid/Expired Token!\""
+}

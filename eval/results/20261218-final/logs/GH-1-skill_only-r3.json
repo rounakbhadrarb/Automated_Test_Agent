@@ -1,0 +1,71 @@
+{
+  "ok": true,
+  "story_id": "GH-1",
+  "story_name": "Customer can manage carts linked to their account",
+  "module": "carts",
+  "mode": "append",
+  "scenarios": 5,
+  "pr_url": null,
+  "story_url": "https://github.com/rounakbhadrarb/Demo_framework/issues/1",
+  "feature_file": "/home/bhadr/.cache/ata-eval/worktree/src/test/resources/features/carts/carts.feature",
+  "stepdef_file": "/home/bhadr/.cache/ata-eval/worktree/src/test/java/com/demo/framework/stepdefinitions/carts/CartsStepDef.java",
+  "story_updated": false,
+  "verification": {
+    "ok": false,
+    "ran": true,
+    "error": "No test results \u2014 build or compile error?",
+    "output": "* What went wrong:\nExecution failed for task ':compileTestJava' (registered by plugin class 'org.gradle.api.plugins.JavaBasePlugin').\n> Compilation failed; see the compiler output below.\n  /home/bhadr/.cache/ata-eval/worktree/src/test/java/com/demo/framework/stepdefinitions/carts/CartsStepDef.java:83: error: cannot find symbol\n          var product = helper.buildProductFromDataTable(dataTable);\n                        ^\n    symbol:   variable helper\n    location: class CartsStepDef\n  1 error\n\n* Try:\n> Check your code and dependencies to fix the compilation error(s)\n> Run with --scan to get full insights from a Build Scan (powered by Develocity).\n\nBUILD FAILED in 799ms"
+  },
+  "validation": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "uncovered_steps": [],
+    "duplicate_steps": [],
+    "stats": {
+      "scenarios": 5,
+      "gherkin_steps": 17,
+      "new_methods": 5,
+      "covered": 17
+    }
+  },
+  "design_sources": [],
+  "rag": {
+    "mode": "off",
+    "passages": [],
+    "cited": [],
+    "warnings": []
+  },
+  "metrics": {
+    "timings": {
+      "rag": 0.0,
+      "scenarios": 4.39,
+      "java": 3.72,
+      "validate": 3.03,
+      "verify": 0.91
+    },
+    "llm": {
+      "calls": 4,
+      "prompt_tokens": 4729,
+      "completion_tokens": 695,
+      "prompt_chars": 19271
+    },
+    "citations": {
+      "citations": 0,
+      "valid": 0,
+      "validity": null
+    },
+    "first_pass_ok": false,
+    "uncovered_before_repair": 2,
+    "duplicates_before_repair": 0,
+    "reuse": {
+      "steps": 17,
+      "reused": 10,
+      "ratio": 0.588
+    },
+    "repaired": true,
+    "validation_ok": true,
+    "seconds": 16.76
+  },
+  "gherkin": "@GH-1 @positive\n  Scenario: Requesting the carts of user 33 returns status 200 and all carts belong to user 33\n    When I request the carts of user 33\n    Then the response status code should be 200\n    And the response list \"carts\" should not be empty\n    And the response field \"carts[0].userId\" should be \"33\"\n\n  @GH-1 @negative\n  Scenario: Requesting the carts of an unknown user returns status 404 with appropriate message\n    When I request the carts of user 999999\n    Then the response status code should be 404\n    And the response message should be \"User with id '999999' not found\"\n\n  @GH-1 @positive\n  Scenario: Merging one new product into cart 1 returns status 200 and updates the product count\n    Given a cart with the following products:\n      | productId | quantity |\n      | 101       | 2        |\n      | 102       | 2        |\n    When I merge the following product into cart 1:\n      | productId | quantity |\n      | 103       | 1        |\n    Then the response status code should be 200\n    And the response field \"cart.products\" should contain 5 items\n\n  @GH-1 @positive\n  Scenario: Deleting cart 1 returns status 200 and the cart is marked as deleted\n    When I delete the cart with id \"1\"\n    Then the response status code should be 200\n    And the response field \"cart.deleted\" should be true\n\n  @GH-1 @negative\n  Scenario: Deleting an unknown cart returns status 404 with appropriate message\n    When I delete the cart with id \"9999\"\n    Then the response status code should be 404\n    And the response message should be \"Cart with id '9999' not found\""
+}

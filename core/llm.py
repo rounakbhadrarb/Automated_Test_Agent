@@ -18,6 +18,7 @@ Every provider uses the OpenAI-style /chat/completions request format.
 """
 import json
 import os
+import time
 import urllib.error
 import urllib.request
 
@@ -105,12 +106,21 @@ def post_json(s: dict, body: dict) -> dict:
     headers = {"Content-Type": "application/json", "User-Agent": "automated-test-agent/1.0", **s["headers"]}
     if s["key"]:
         headers["Authorization"] = f"Bearer {s['key']}"
-    req = urllib.request.Request(s["url"], json.dumps(body).encode(), headers, method="POST")
-    try:
-        with urllib.request.urlopen(req, timeout=s["timeout"]) as r:
-            raw = r.read().decode(errors="replace")
-    except urllib.error.HTTPError as e:
-        raise RuntimeError(f"{s['provider']} HTTP {e.code}: {e.read().decode()[:300]}") from e
+    data = json.dumps(body).encode()
+    retries = int(os.environ.get("ATA_LLM_RETRIES", "4"))
+    for attempt in range(retries + 1):
+        req = urllib.request.Request(s["url"], data, headers, method="POST")
+        try:
+            with urllib.request.urlopen(req, timeout=s["timeout"]) as r:
+                raw = r.read().decode(errors="replace")
+            break
+        except urllib.error.HTTPError as e:
+            # Back off and retry on rate limits / transient server errors
+            if e.code in (429, 502, 503) and attempt < retries:
+                wait = e.headers.get("Retry-After", "")
+                time.sleep(min(int(wait), 300) if wait.isdigit() else 15 * 2 ** attempt)
+                continue
+            raise RuntimeError(f"{s['provider']} HTTP {e.code}: {e.read().decode()[:300]}") from e
     try:
         return json.loads(raw)
     except ValueError:

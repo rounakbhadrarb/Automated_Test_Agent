@@ -1,0 +1,115 @@
+
+============================================================
+🔍 Automated Test Agent — Processing: STORY-101
+============================================================
+
+[1/10] Fetching story STORY-101...
+  Tracker : Local story file (json)
+  LLM     : copilot / gpt-4o
+  ✅ Shopper can browse products by category
+  ACs: 3
+
+[2/10] Classifying module...
+  Module (keyword match): products
+
+[3/10] Resolving feature file for module 'products'...
+  Mode     : APPEND to existing
+  Feature  : products.feature
+  StepDef  : ProductsStepDef.java
+
+[4/10] Loading step catalog...
+  Catalog saved → /home/bhadr/scripts/Automated_Test_Agent/step_catalog.json
+  Reusable steps for products (incl. shared): 15 · whole suite: 28
+
+[5/10] Retrieving design context...
+  Skipped (--no-rag) — skill files only
+
+[6/10] Generating Gherkin scenarios...
+  Generated 4 scenarios
+
+@STORY-101 @positive
+Scenario: Verify the category list contains the slug smartphones
+  When I request the product categories
+  Then the response status code should be 200
+  And the response list "categories" should not be empty
+  And the response list "categories" should contain "smartphones"
+
+@STORY-101 @positive
+Scenario: Verify requesting the smartphones category returns 16 products
+  When I request products with category "smartphones"
+  Then the response status code should be 200
+  And the response list "products" should contain 16 items
+  And every returned product should belong to category "smartphones"
+
+@STORY-101 @negative
+Scenario: Verify requesting an unknown category returns an empty product list
+  When I request products with category "unknown-category"
+  Then the response status code should be 200
+  And the response list "products" should contain 0 items
+
+@STORY-101 @negative
+Scenario: Verify requesting a category with special characters returns an empty product list
+  Wh...
+
+[7/10] Generating Java step methods...
+  Generated 3 step methods
+
+```java
+@When("I request the product categories")
+public void i_request_the_product_categories() {
+    context.setResponse(context.api().get("/products/categories"));
+}
+
+@Then("the response list {string} should contain {string}")
+public void the_response_list_should_contain(String listName, String value) {
+    List<String> list = context.response().jsonPath().getList(listName);
+    assertThat(list).isNotEmpty().contains(value);
+}
+
+@When("I request products with category {string}")
+public void i_request_products_with_category(String category) {
+    context.setResponse(context.api().get("/products", Map.of("category", category)));
+}
+```
+
+[8/10] Validating...
+  2 step(s) have no Java method — asking the LLM to repair...
+
+==================================================
+Validation: ✅ PASS
+  Scenarios  : 4
+  Steps      : 14
+  New methods: 5
+  Coverage   : 14/14
+==================================================
+
+[9/10] Writing to codebase...
+  ✅ Feature: +4 scenarios → products.feature
+  ✅ StepDef: +5 methods → ProductsStepDef.java
+
+[9/10] Running the generated scenarios (@STORY-101)...
+  ⚠ 0/4 scenarios passed
+    ✗ Product catalogue - Verify the category list contains the slug smartphones
+      java.lang.AssertionError: 
+    ✗ Product catalogue - Verify requesting the smartphones category returns 16 products
+      java.lang.AssertionError: 
+    ✗ Product catalogue - Verify requesting an unknown category returns an empty product list
+      java.lang.AssertionError: 
+    ✗ Product catalogue - Verify requesting a category with special characters returns an empty product list
+      java.lang.AssertionError: 
+
+[9/10] Skipping PR (--no-pr)
+
+[10/10] Skipping story update (--no-story-update)
+
+============================================================
+✅ Done: STORY-101 — Shopper can browse products by category
+   Module   : products
+   Mode     : append
+   Scenarios: 4
+   PR       : (not raised)
+   Verified : 0/4 scenarios passed
+============================================================
+
+
+--- stderr ---

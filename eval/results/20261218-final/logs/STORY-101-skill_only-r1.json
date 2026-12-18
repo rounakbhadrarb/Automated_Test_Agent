@@ -1,0 +1,85 @@
+{
+  "ok": true,
+  "story_id": "STORY-101",
+  "story_name": "Shopper can browse products by category",
+  "module": "products",
+  "mode": "append",
+  "scenarios": 3,
+  "pr_url": null,
+  "story_url": "stories.json#STORY-101",
+  "feature_file": "/home/bhadr/.cache/ata-eval/worktree/src/test/resources/features/products/products.feature",
+  "stepdef_file": "/home/bhadr/.cache/ata-eval/worktree/src/test/java/com/demo/framework/stepdefinitions/products/ProductsStepDef.java",
+  "story_updated": false,
+  "verification": {
+    "ok": false,
+    "ran": true,
+    "passed": [],
+    "failed": [
+      {
+        "name": "Product catalogue - Verify the category list contains the slug \"smartphones\"",
+        "message": "java.lang.AssertionError: "
+      },
+      {
+        "name": "Product catalogue - Verify requesting the \"smartphones\" category returns 16 products",
+        "message": "java.lang.AssertionError: "
+      },
+      {
+        "name": "Product catalogue - Verify requesting an unknown category returns an empty product list",
+        "message": "java.lang.AssertionError: "
+      }
+    ],
+    "summary": "0/3 scenarios passed"
+  },
+  "validation": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "uncovered_steps": [],
+    "duplicate_steps": [],
+    "stats": {
+      "scenarios": 3,
+      "gherkin_steps": 11,
+      "new_methods": 5,
+      "covered": 11
+    }
+  },
+  "design_sources": [],
+  "rag": {
+    "mode": "off",
+    "passages": [],
+    "cited": [],
+    "warnings": []
+  },
+  "metrics": {
+    "timings": {
+      "rag": 0.0,
+      "scenarios": 3.54,
+      "java": 3.17,
+      "validate": 2.98,
+      "verify": 6.69
+    },
+    "llm": {
+      "calls": 4,
+      "prompt_tokens": 4510,
+      "completion_tokens": 452,
+      "prompt_chars": 19151
+    },
+    "citations": {
+      "citations": 0,
+      "valid": 0,
+      "validity": null
+    },
+    "first_pass_ok": false,
+    "uncovered_before_repair": 2,
+    "duplicates_before_repair": 0,
+    "reuse": {
+      "steps": 11,
+      "reused": 5,
+      "ratio": 0.455
+    },
+    "repaired": true,
+    "validation_ok": true,
+    "seconds": 18.58
+  },
+  "gherkin": "@STORY-101 @positive\nScenario: Verify the category list contains the slug \"smartphones\"\n  When I request the product categories\n  Then the response status code should be 200\n  And the response list \"categories\" should not be empty\n  And the response list \"categories\" should contain \"smartphones\"\n\n@STORY-101 @positive\nScenario: Verify requesting the \"smartphones\" category returns 16 products\n  When I request products with category \"smartphones\"\n  Then the response status code should be 200\n  And the response list \"products\" should contain 16 items\n  And every returned product should belong to category \"smartphones\"\n\n@STORY-101 @negative\nScenario: Verify requesting an unknown category returns an empty product list\n  When I request products with category \"unknown-category\"\n  Then the response status code should be 200\n  And the response list \"products\" should contain 0 items"
+}

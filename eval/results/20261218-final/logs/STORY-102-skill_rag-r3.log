@@ -1,0 +1,105 @@
+
+============================================================
+🔍 Automated Test Agent — Processing: STORY-102
+============================================================
+
+[1/10] Fetching story STORY-102...
+  Tracker : Local story file (json)
+  LLM     : copilot / gpt-4o
+  ✅ Merchandiser can update and delete a product
+  ACs: 4
+
+[2/10] Classifying module...
+  Module (keyword match): products
+
+[3/10] Resolving feature file for module 'products'...
+  Mode     : APPEND to existing
+  Feature  : products.feature
+  StepDef  : ProductsStepDef.java
+
+[4/10] Loading step catalog...
+  Catalog saved → /home/bhadr/scripts/Automated_Test_Agent/step_catalog.json
+  Reusable steps for products (incl. shared): 15 · whole suite: 28
+
+[5/10] Retrieving design context...
+  Index   : 73 chunks from 23 documents (hybrid)
+  D1 0.154 docs/design/00-overview.md › Status-code policy
+  D2 0.158 docs/design/products-api.md › Endpoints
+  D3 0.160 docs/design/products-api.md › Business rules worth testing
+  D4 0.142 docs/design/products/product-detail-and-reviews.md › Purpose
+  D5 0.145 docs/design/products/product-detail-and-reviews.md › Commercial fields
+  D6 0.154 docs/design/products/product-detail-and-reviews.md › Partial updates
+
+[6/10] Generating Gherkin scenarios...
+  Generated 4 scenarios
+  Design sources cited: D1, D2, D3
+
+```gherkin
+# Source: docs/design/00-overview.md › Status-code policy
+# Source: docs/design/products-api.md › Endpoints
+@STORY-102 @positive
+Scenario: Updating the price of product 1 to 12.5 returns status 200 and the new price
+  Given I request the product with id "1"
+  When I update the product with id "1" to have price 12.5
+  Then the response status code should be 200
+  And the response field "price" should be 12.5
+
+# Source: docs/design/00-overview.md › Status-code policy
+# Source: docs/design/products-api.md › Endpoints
+@STORY-102 @negative
+Scenario: Updating a product that does not exist returns status 404 with message
+  When I update the product with id "99999" to have price 12.5
+  Then the response status code should be 404
+  And the response message should be "Product with id '99999' not found"
+
+# Source: docs/design/00-overview.md › Status-code policy
+# Source: docs/design/products-api.md › Endpoints
+# Source: docs/design/products-api.md › Business rules worth testing
+@STORY-...
+
+[7/10] Generating Java step methods...
+  Generated 2 step methods
+
+@When("I update the product with id {string} to have price {double}")
+public void i_update_the_product_with_id_to_have_price(String id, double price) {
+    context.setResponse(context.api().put("/products/" + id, Map.of("price", price)));
+}
+
+@When("I delete the product with id {string}")
+public void i_delete_the_product_with_id(String id) {
+    context.setResponse(context.api().delete("/products/" + id));
+}
+
+[8/10] Validating...
+
+==================================================
+Validation: ✅ PASS
+  Scenarios  : 4
+  Steps      : 14
+  New methods: 2
+  Coverage   : 14/14
+==================================================
+
+[9/10] Writing to codebase...
+  ✅ Feature: +4 scenarios → products.feature
+  ✅ StepDef: +2 methods → ProductsStepDef.java
+
+[9/10] Running the generated scenarios (@STORY-102)...
+  ✅ 4/4 scenarios passed
+
+[9/10] Skipping PR (--no-pr)
+
+[10/10] Skipping story update (--no-story-update)
+
+============================================================
+✅ Done: STORY-102 — Merchandiser can update and delete a product
+   Module   : products
+   Mode     : append
+   Scenarios: 4
+   PR       : (not raised)
+   Verified : 4/4 scenarios passed
+   Sources  : docs/design/00-overview.md › Status-code policy; docs/design/products-api.md › Endpoints; docs/design/products-api.md › Business rules worth testing
+============================================================
+
+
+--- stderr ---

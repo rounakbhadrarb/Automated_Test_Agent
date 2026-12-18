@@ -318,6 +318,10 @@ def main():
     ap = argparse.ArgumentParser(description="Evaluate the RAG stage (retrieval + generation A/B)")
     ap.add_argument("--configs", default="skill_only,skill_rag", help=f"comma list of {list(CONFIGS)}")
     ap.add_argument("--runs", type=int, default=1, help="runs per story and config")
+    ap.add_argument("--start-run", type=int, default=1,
+                    help="index of the first run (to add more runs to an earlier evaluation)")
+    ap.add_argument("--pause", type=float, default=0, help="seconds to wait between agent runs "
+                    "(helps stay under provider rate limits)")
     ap.add_argument("--stories", help="comma list of story ids (default: all in dataset.json)")
     ap.add_argument("--retrieval-only", action="store_true")
     ap.add_argument("--skip-retrieval", action="store_true")
@@ -361,9 +365,11 @@ def main():
         total, n = len(stories) * len(cfgs) * a.runs, 0
         print(f"\n🧪 Generation: {total} runs in {wt.path} (base {wt.base[:10]})")
         with (out / "runs.jsonl").open("a") as f:
-            for run in range(1, a.runs + 1):
+            for run in range(a.start_run, a.start_run + a.runs):
                 for st in stories:
                     for cfg in cfgs:              # alternate configs so drift in the API/LLM affects both
+                        if n and a.pause:
+                            time.sleep(a.pause)
                         n += 1
                         rec = run_one(wt, st["id"], cfg, run, out / "logs", a.timeout)
                         row = flatten(rec, acs[st["id"]], judge=not a.no_judge)

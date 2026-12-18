@@ -1,0 +1,87 @@
+{
+  "ok": true,
+  "story_id": "STORY-108",
+  "story_name": "Support agent sees everything linked to a customer",
+  "module": "users",
+  "mode": "create",
+  "scenarios": 7,
+  "pr_url": null,
+  "story_url": "stories.json#STORY-108",
+  "feature_file": "/home/bhadr/.cache/ata-eval/worktree/src/test/resources/features/users/users.feature",
+  "stepdef_file": "/home/bhadr/.cache/ata-eval/worktree/src/test/java/com/demo/framework/stepdefinitions/users/UsersStepDef.java",
+  "story_updated": false,
+  "verification": {
+    "ok": false,
+    "ran": true,
+    "passed": [
+      "Support agent sees everything linked to a customer - Verify requesting the carts of user 1 returns 1 cart with id 1",
+      "Support agent sees everything linked to a customer - Verify requesting the todos of user 1 returns 2 todos",
+      "Support agent sees everything linked to a customer - Verify filtering users by role admin returns 5 users",
+      "Support agent sees everything linked to a customer - Verify filtering users by address.city Phoenix returns 17 users",
+      "Support agent sees everything linked to a customer - Verify filtering users by an invalid role returns no users"
+    ],
+    "failed": [
+      {
+        "name": "Support agent sees everything linked to a customer - Verify sorting users by first name ascending shows Aaliyah first",
+        "message": "org.opentest4j.AssertionFailedError: [HTTP status. Body: {\"message\":\"Invalid user id 'sort'\"}] "
+      },
+      {
+        "name": "Support agent sees everything linked to a customer - Verify sorting users by an invalid key returns a bad request error",
+        "message": "org.opentest4j.AssertionFailedError: "
+      }
+    ],
+    "summary": "5/7 scenarios passed"
+  },
+  "validation": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "uncovered_steps": [],
+    "duplicate_steps": [],
+    "stats": {
+      "scenarios": 7,
+      "gherkin_steps": 22,
+      "new_methods": 4,
+      "covered": 22
+    }
+  },
+  "design_sources": [],
+  "rag": {
+    "mode": "off",
+    "passages": [],
+    "cited": [],
+    "warnings": []
+  },
+  "metrics": {
+    "timings": {
+      "rag": 0.0,
+      "scenarios": 4.76,
+      "java": 3.65,
+      "validate": 0.02,
+      "verify": 9.93
+    },
+    "llm": {
+      "calls": 3,
+      "prompt_tokens": 3076,
+      "completion_tokens": 674,
+      "prompt_chars": 12450
+    },
+    "citations": {
+      "citations": 0,
+      "valid": 0,
+      "validity": null
+    },
+    "first_pass_ok": true,
+    "uncovered_before_repair": 0,
+    "duplicates_before_repair": 0,
+    "reuse": {
+      "steps": 22,
+      "reused": 15,
+      "ratio": 0.682
+    },
+    "repaired": false,
+    "validation_ok": true,
+    "seconds": 20.62
+  },
+  "gherkin": "@STORY-108 @positive\nScenario: Verify requesting the carts of user 1 returns 1 cart with id 1\n  When I request the carts of user 1\n  Then the response status code should be 200\n  And the response list \"carts\" should contain 1 items\n  And the response field \"carts[0].id\" should be \"1\"\n\n@STORY-108 @positive\nScenario: Verify requesting the todos of user 1 returns 2 todos\n  When I request the todos of user 1\n  Then the response status code should be 200\n  And the response list \"todos\" should contain 2 items\n\n@STORY-108 @positive\nScenario: Verify filtering users by role admin returns 5 users\n  When I filter users by key \"role\" and value \"admin\"\n  Then the response status code should be 200\n  And the response list \"users\" should contain 5 items\n\n@STORY-108 @positive\nScenario: Verify filtering users by address.city Phoenix returns 17 users\n  When I filter users by key \"address.city\" and value \"Phoenix\"\n  Then the response status code should be 200\n  And the response list \"users\" should contain 17 items\n\n@STORY-108 @positive\nScenario: Verify sorting users by first name ascending shows Aaliyah first\n  When I sort users by key \"firstName\" in order \"ascending\"\n  Then the response status code should be 200\n  And the response field \"users[0].firstName\" should be \"Aaliyah\"\n\n@STORY-108 @negative\nScenario: Verify filtering users by an invalid role returns no users\n  When I filter users by key \"role\" and value \"invalidRole\"\n  Then the response status code should be 200\n  And the response list \"users\" should contain 0 items\n\n@STORY-108 @negative\nScenario: Verify sorting users by an invalid key returns a bad request error\n  When I sort users by key \"invalidKey\" in order \"ascending\"\n  Then the response status code should be 400\n  And the response message should be \"Invalid sort key\""
+}

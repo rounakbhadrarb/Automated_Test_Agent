@@ -244,7 +244,8 @@ def run_story(story_id: str, force_module: str = None,
             line.strip() for line in stepdef_content.split("\n")
             if line.strip().startswith("import ")
         ]
-    new_imports = generate_imports_needed(module, methods_text, existing_imports)
+    new_imports = generate_imports_needed(module, methods_text, existing_imports,
+                                          resolve_info.get("java_package", ""))
 
     if mode == "append":
         # Write scenarios

@@ -259,7 +259,7 @@ eval/
   dataset.json            12 stories with hand-labelled relevant design sections
   run_eval.py             retrieval ablation + skill-only vs skill+RAG generation runs
   results/<timestamp>/    runs.jsonl, summary.csv, report.md, logs
-tests/test_rag.py         unit tests for the RAG stage (python3 -m unittest discover -s tests)
+tests/                    unit tests for the RAG stage and import resolver (python3 -m unittest discover -s tests)
 skills/example.md         skill file template
 docs/DESIGN.md            high-level and low-level design
 ```
@@ -278,8 +278,9 @@ that is reset to the same commit first; nothing is pushed and the main checkout 
 Results land in `eval/results/<timestamp>/` (`report.md`, `summary.csv`, `runs.jsonl`, logs).
 `GITHUB_TOKEN` is needed for the two GitHub-issue stories.
 
-**Pilot run** ([eval/results/20261209-095402](eval/results/20261209-095402/report.md) — 12 stories,
-1 run per config, gpt-4o via Copilot, 23 design documents / 73 chunks):
+**Final run** ([eval/results/20261218-final](eval/results/20261218-final/report.md) — 12 stories,
+3 runs per config (72 agent runs), gpt-4o via Copilot, 23 design documents / 73 chunks). The
+first pilot ([20261209-095402](eval/results/20261209-095402/report.md), 1 run) is kept for reference.
 
 | Retrieval (hand-labelled gold) | P@3 | R@6 | MRR |
 |---|---|---|---|
@@ -287,20 +288,27 @@ Results land in `eval/results/<timestamp>/` (`report.md`, `summary.csv`, `runs.j
 | Dense only | 0.695 | 0.847 | 1.0 |
 | Hybrid (used) | 0.611 | 0.852 | 1.0 |
 
-| Generation | skill only | skill + RAG |
+| Generation (mean ± std over 3 runs) | skill only | skill + RAG |
 |---|---|---|
-| Scenarios passing against the live API | 27 / 63 (42.9 %) | **46 / 63 (73.0 %)** |
-| AC coverage (LLM judge) | 92.7 % | 96.4 % |
-| First-pass validation | 58.3 % | 66.7 % |
-| Compile success | 11 / 12 | 11 / 12 |
-| Citation validity | — | 100 % (9.9 citations per story) |
-| Prompt tokens / story | 3,817 | 6,085 |
-| Time / story | 19.1 s | 21.7 s |
+| Scenarios passing against the live API | 86 / 196 (43.9 % ± 2.7) | **136 / 193 (70.5 % ± 1.3)** |
+| AC coverage (LLM judge) | 92.1 % | 96.4 % |
+| First-pass validation | 63.9 % | 66.7 % |
+| Compile success | 35 / 36 | 33 / 36 |
+| Citation validity | — | 100 % (10.6 citations per story) |
+| Prompt tokens / story | 3,765 | 6,130 |
+| Time / story | 25.6 s | 25.9 s |
 
-Without design context the model guesses endpoints and values (several scenarios hit
-non-existent URLs); with it, the remaining failures are mostly assertion logic in the generated
-Java. One story (STORY-109) failed to compile in both configurations because the import step
-guessed a wrong package. This is a single pilot run; `--runs 3` is planned for the final report.
+Without design context the model guesses endpoints and values (many scenarios hit non-existent
+URLs and get an HTML error page). Remaining weaknesses:
+
+* **Invented helpers** — every compile failure is GH-1, where the model writes `Given user 1 exists`
+  steps that call a `helper` object the class does not have. Validation checks step coverage, not
+  Java compilation, so only `--verify` catches it.
+* **Format leaking from documents** — in STORY-109 the docs write endpoints as `GET /auth/products/1`;
+  with RAG the model copies the verb into the step parameter, which the Java then uses as the path.
+
+Runs 2–3 were added with `--start-run 2` after the Copilot API rate limit (HTTP 429) cut the first
+attempt short; `core/llm.py` now backs off and retries on 429/502/503, and `--pause` spaces runs out.
 
 ---
 
@@ -310,5 +318,8 @@ guessed a wrong package. This is a single pilot run; `--runs 3` is planned for t
 - [x] Story write-back (stage 10) and optional verification run
 - [x] Design-document RAG with citations in the feature file, PR body and story
 - [x] Evaluation harness: retrieval ablation + skill-only vs skill + RAG A/B
-- [ ] Repeated runs (`--runs 3`) and reviewer edit-effort study for the final report
-- [ ] Resolve project imports from the source tree instead of asking the LLM
+- [x] Repeated runs (`--runs 3`)
+- [x] Resolve project imports from the source tree instead of asking the LLM
+- [ ] Compile-and-repair loop for generated Java (invented helpers)
+- [ ] Check step parameters for leaked document formatting (e.g. `GET /path`)
+- [ ] Reviewer edit-effort study for the final report

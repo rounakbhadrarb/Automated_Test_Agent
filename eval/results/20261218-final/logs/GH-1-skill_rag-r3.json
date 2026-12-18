@@ -1,0 +1,189 @@
+{
+  "ok": true,
+  "story_id": "GH-1",
+  "story_name": "Customer can manage carts linked to their account",
+  "module": "carts",
+  "mode": "append",
+  "scenarios": 5,
+  "pr_url": null,
+  "story_url": "https://github.com/rounakbhadrarb/Demo_framework/issues/1",
+  "feature_file": "/home/bhadr/.cache/ata-eval/worktree/src/test/resources/features/carts/carts.feature",
+  "stepdef_file": "/home/bhadr/.cache/ata-eval/worktree/src/test/java/com/demo/framework/stepdefinitions/carts/CartsStepDef.java",
+  "story_updated": false,
+  "verification": {
+    "ok": false,
+    "ran": true,
+    "error": "No test results \u2014 build or compile error?",
+    "output": "                               ^\n    symbol:   variable helper\n    location: class CartsStepDef\n  /home/bhadr/.cache/ata-eval/worktree/src/test/java/com/demo/framework/stepdefinitions/carts/CartsStepDef.java:126: error: cannot find symbol\n          boolean cartExists = helper.checkCartExists(cartId);\n                               ^\n    symbol:   variable helper\n    location: class CartsStepDef\n  5 errors\n\n* Try:\n> Check your code and dependencies to fix the compilation error(s)\n> Run with --scan to get full insights from a Build Scan (powered by Develocity).\n\nBUILD FAILED in 814ms"
+  },
+  "validation": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "uncovered_steps": [],
+    "duplicate_steps": [],
+    "stats": {
+      "scenarios": 5,
+      "gherkin_steps": 23,
+      "new_methods": 9,
+      "covered": 23
+    }
+  },
+  "design_sources": [
+    {
+      "label": "D1",
+      "doc": "docs/design/00-overview.md",
+      "section": "Status-code policy",
+      "lines": [
+        27,
+        34
+      ],
+      "score": 0.1725,
+      "id": "docs/design/00-overview.md#status-code-policy#0"
+    },
+    {
+      "label": "D2",
+      "doc": "docs/design/carts-api.md",
+      "section": "Endpoints",
+      "lines": [
+        15,
+        21
+      ],
+      "score": 0.1946,
+      "id": "docs/design/carts-api.md#endpoints#0"
+    },
+    {
+      "label": "D5",
+      "doc": "docs/design/carts/cart-lifecycle.md",
+      "section": "Updating a cart \u2014 `PUT /carts/{id}`",
+      "lines": [
+        25,
+        29
+      ],
+      "score": 0.1693,
+      "id": "docs/design/carts/cart-lifecycle.md#updating-a-cart-put-carts-id#0"
+    }
+  ],
+  "rag": {
+    "mode": "hybrid",
+    "passages": [
+      {
+        "label": "D1",
+        "doc": "docs/design/00-overview.md",
+        "section": "Status-code policy",
+        "lines": [
+          27,
+          34
+        ],
+        "score": 0.1725,
+        "id": "docs/design/00-overview.md#status-code-policy#0"
+      },
+      {
+        "label": "D2",
+        "doc": "docs/design/carts-api.md",
+        "section": "Endpoints",
+        "lines": [
+          15,
+          21
+        ],
+        "score": 0.1946,
+        "id": "docs/design/carts-api.md#endpoints#0"
+      },
+      {
+        "label": "D3",
+        "doc": "docs/design/carts/cart-lifecycle.md",
+        "section": "Overview",
+        "lines": [
+          3,
+          8
+        ],
+        "score": 0.1788,
+        "id": "docs/design/carts/cart-lifecycle.md#overview#0"
+      },
+      {
+        "label": "D4",
+        "doc": "docs/design/carts/cart-lifecycle.md",
+        "section": "Creating a cart \u2014 `POST /carts/add`",
+        "lines": [
+          11,
+          22
+        ],
+        "score": 0.1865,
+        "id": "docs/design/carts/cart-lifecycle.md#creating-a-cart-post-carts-add#0"
+      },
+      {
+        "label": "D5",
+        "doc": "docs/design/carts/cart-lifecycle.md",
+        "section": "Updating a cart \u2014 `PUT /carts/{id}`",
+        "lines": [
+          25,
+          29
+        ],
+        "score": 0.1693,
+        "id": "docs/design/carts/cart-lifecycle.md#updating-a-cart-put-carts-id#0"
+      },
+      {
+        "label": "D6",
+        "doc": "docs/design/carts/cart-lifecycle.md",
+        "section": "Collections",
+        "lines": [
+          32,
+          33
+        ],
+        "score": 0.1828,
+        "id": "docs/design/carts/cart-lifecycle.md#collections#0"
+      }
+    ],
+    "cited": [
+      "D1",
+      "D2",
+      "D5"
+    ],
+    "warnings": [],
+    "index": {
+      "documents": 23,
+      "chunks": 73,
+      "changed_files": 0,
+      "removed_files": 0,
+      "embedded_chunks": 0,
+      "vectors": 73,
+      "seconds": 0.0
+    },
+    "index_path": "/home/bhadr/scripts/Automated_Test_Agent/cache/rag_index-worktree-f1c3ec63.json",
+    "queries": 6,
+    "seconds": 2.75,
+    "tokens": 669
+  },
+  "metrics": {
+    "timings": {
+      "rag": 2.75,
+      "scenarios": 7.42,
+      "java": 5.43,
+      "validate": 2.67,
+      "verify": 0.93
+    },
+    "llm": {
+      "calls": 4,
+      "prompt_tokens": 8307,
+      "completion_tokens": 1017,
+      "prompt_chars": 32060
+    },
+    "citations": {
+      "citations": 11,
+      "valid": 11,
+      "validity": 1.0
+    },
+    "first_pass_ok": false,
+    "uncovered_before_repair": 1,
+    "duplicates_before_repair": 0,
+    "reuse": {
+      "steps": 23,
+      "reused": 12,
+      "ratio": 0.522
+    },
+    "repaired": true,
+    "validation_ok": true,
+    "seconds": 22.68
+  },
+  "gherkin": "# Source: docs/design/00-overview.md \u203a Status-code policy\n# Source: docs/design/carts-api.md \u203a Endpoints\n@GH-1 @positive  \nScenario: Requesting the carts of user 33 returns status 200 and all carts belong to user 33  \n  Given user 33 exists  \n  When I request the carts of user 33  \n  Then the response status code should be 200  \n  And the response list \"carts\" should not be empty  \n  And the response field \"total\" should be 1  \n  And the response field \"carts[0].userId\" should be \"33\"  \n\n# Source: docs/design/00-overview.md \u203a Status-code policy\n# Source: docs/design/carts-api.md \u203a Endpoints\n@GH-1 @negative  \nScenario: Requesting the carts of an unknown user returns status 404 with appropriate message  \n  Given user 999999 does not exist  \n  When I request the carts of user 999999  \n  Then the response status code should be 404  \n  And the response message should be \"User with id '999999' not found\"  \n\n# Source: docs/design/00-overview.md \u203a Status-code policy\n# Source: docs/design/carts-api.md \u203a Endpoints\n# Source: docs/design/carts/cart-lifecycle.md \u203a Updating a cart \u2014 `PUT /carts/{id}`\n@GH-1 @positive  \nScenario: Merging one new product into cart 1 returns status 200 and the cart has 5 products  \n  Given cart 1 exists with 4 products  \n  When I merge the following product into cart 1:  \n    | productId | quantity |  \n    | 101       | 1        |  \n  Then the response status code should be 200  \n  And the response field \"totalProducts\" should be 5  \n\n# Source: docs/design/00-overview.md \u203a Status-code policy\n# Source: docs/design/carts-api.md \u203a Endpoints\n@GH-1 @positive  \nScenario: Deleting cart 1 returns status 200 and the response shows the cart as deleted  \n  Given cart 1 exists  \n  When I delete cart 1  \n  Then the response status code should be 200  \n  And the response field \"isDeleted\" should be true  \n  And the response field \"deletedOn\" should not be empty  \n\n# Source: docs/design/00-overview.md \u203a Status-code policy\n# Source: docs/design/carts-api.md \u203a Endpoints\n@GH-1 @negative  \nScenario: Deleting an unknown cart returns status 404 with appropriate message  \n  Given cart 9999 does not exist  \n  When I delete cart 9999  \n  Then the response status code should be 404  \n  And the response message should be \"Cart with id '9999' not found\""
+}

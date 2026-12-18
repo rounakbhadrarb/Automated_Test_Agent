@@ -1,0 +1,34 @@
+{
+  "skill_only": {
+    "runs": 36,
+    "scenarios": 196,
+    "passed": 86,
+    "scenario_pass_rate": 0.439,
+    "runs_validated": 36,
+    "compile_success": "35/36",
+    "first_pass_validation": 0.639,
+    "hallucinated_steps_mean": 0.833,
+    "step_reuse_ratio": 0.692,
+    "ac_coverage": 0.921,
+    "citation_validity": null,
+    "citations_per_run": 0.0,
+    "prompt_tokens_mean": 3765.222,
+    "seconds_mean": 25.628
+  },
+  "skill_rag": {
+    "runs": 36,
+    "scenarios": 193,
+    "passed": 136,
+    "scenario_pass_rate": 0.705,
+    "runs_validated": 36,
+    "compile_success": "33/36",
+    "first_pass_validation": 0.667,
+    "hallucinated_steps_mean": 0.833,
+    "step_reuse_ratio": 0.674,
+    "ac_coverage": 0.964,
+    "citation_validity": 1.0,
+    "citations_per_run": 10.61,
+    "prompt_tokens_mean": 6129.583,
+    "seconds_mean": 25.859
+  }
+}

@@ -1,0 +1,102 @@
+
+============================================================
+🔍 Automated Test Agent — Processing: STORY-109
+============================================================
+
+[1/10] Fetching story STORY-109...
+  Tracker : Local story file (json)
+  LLM     : copilot / gpt-4o
+  ✅ Signed-in customer reads protected resources
+  ACs: 5
+
+[2/10] Classifying module...
+  Module (keyword match): auth, products
+
+[3/10] Resolving feature file for module 'auth'...
+  Mode     : APPEND to existing
+  Feature  : auth.feature
+  StepDef  : AuthStepDef.java
+
+[4/10] Loading step catalog...
+  Catalog saved → /home/bhadr/scripts/Automated_Test_Agent/step_catalog.json
+  Reusable steps for auth (incl. shared): 14 · whole suite: 28
+
+[5/10] Retrieving design context...
+  Skipped (--no-rag) — skill files only
+
+[6/10] Generating Gherkin scenarios...
+  Generated 5 scenarios
+
+@STORY-109 @positive
+  Scenario: Verify that requesting the protected product 1 with a valid token returns the correct product name
+    Given I am logged in as "emilys" with password "emilyspass"
+    When I request the protected product 1
+    Then the response status code should be 200
+    And the response field "name" should be "Essence Mascara Lash Princess"
+
+  @STORY-109 @negative
+  Scenario: Verify that requesting the protected cart 1 without a token returns status 401
+    When I request the protected cart 1 without a token
+    Then the response status code should be 401
+    And the response message should be "Access Token is required"
+
+  @STORY-109 @negative
+  Scenario: Verify that requesting a protected resource with a malformed token returns status 401
+    Given I use the access token "malformed_token"
+    When I request the protected product 1
+    Then the response status code should be 401
+    And the response message should be "Invalid/Expired Token!"
+
+  @STORY-109 @positive
+...
+
+[7/10] Generating Java step methods...
+  Generated 2 step methods
+
+```java
+@When("I request the protected product 1")
+public void i_request_the_protected_product_1() {
+    context.setResponse(context.api().get("/auth/products/1"));
+}
+
+@When("I request the protected cart 1 without a token")
+public void i_request_the_protected_cart_1_without_a_token() {
+    context.api().setBearerToken(null);
+    context.setResponse(context.api().get("/auth/carts/1"));
+}
+```
+
+[8/10] Validating...
+
+==================================================
+Validation: ✅ PASS
+  Scenarios  : 5
+  Steps      : 19
+  New methods: 2
+  Coverage   : 19/19
+==================================================
+
+[9/10] Writing to codebase...
+  ✅ Feature: +5 scenarios → auth.feature
+  ✅ StepDef: +2 methods → AuthStepDef.java
+
+[9/10] Running the generated scenarios (@STORY-109)...
+  ⚠ 4/5 scenarios passed
+    ✗ Customer authentication - Verify that requesting the protected product 1 with a valid token returns the correct product name
+      org.opentest4j.AssertionFailedError: 
+
+[9/10] Skipping PR (--no-pr)
+
+[10/10] Skipping story update (--no-story-update)
+
+============================================================
+✅ Done: STORY-109 — Signed-in customer reads protected resources
+   Module   : auth
+   Mode     : append
+   Scenarios: 5
+   PR       : (not raised)
+   Verified : 4/5 scenarios passed
+============================================================
+
+
+--- stderr ---

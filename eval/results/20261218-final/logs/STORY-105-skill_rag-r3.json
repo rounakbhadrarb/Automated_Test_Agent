@@ -1,0 +1,216 @@
+{
+  "ok": true,
+  "story_id": "STORY-105",
+  "story_name": "Shopper can sort and page through the catalogue",
+  "module": "products",
+  "mode": "append",
+  "scenarios": 6,
+  "pr_url": null,
+  "story_url": "stories.json#STORY-105",
+  "feature_file": "/home/bhadr/.cache/ata-eval/worktree/src/test/resources/features/products/products.feature",
+  "stepdef_file": "/home/bhadr/.cache/ata-eval/worktree/src/test/java/com/demo/framework/stepdefinitions/products/ProductsStepDef.java",
+  "story_updated": false,
+  "verification": {
+    "ok": false,
+    "ran": true,
+    "passed": [
+      "Product catalogue - Requesting a partial page with limit 5 and skip 190"
+    ],
+    "failed": [
+      {
+        "name": "Product catalogue - Sorting products by price ascending",
+        "message": "org.opentest4j.AssertionFailedError: "
+      },
+      {
+        "name": "Product catalogue - Sorting products by price descending",
+        "message": "org.opentest4j.AssertionFailedError: "
+      },
+      {
+        "name": "Product catalogue - Sorting with an invalid order value",
+        "message": "org.opentest4j.AssertionFailedError: [HTTP status. Body: {\"products\":[{\"id\":1,\"title\":\"Essence Mascara Lash Princess\",\"description\":\"The Essence Mascara Lash Princess is a popular mascara known for it"
+      },
+      {
+        "name": "Product catalogue - Selecting only title and price fields",
+        "message": "java.lang.AssertionError: [product 1] "
+      },
+      {
+        "name": "Product catalogue - Requesting all products with limit 0",
+        "message": "java.lang.AssertionError: "
+      }
+    ],
+    "summary": "1/6 scenarios passed"
+  },
+  "validation": {
+    "ok": true,
+    "errors": [],
+    "warnings": [
+      "Ambiguous steps \u2014 matched by more than one definition (1):",
+      "  - 'the response field \"price\" should be 0.79'"
+    ],
+    "uncovered_steps": [],
+    "duplicate_steps": [],
+    "stats": {
+      "scenarios": 6,
+      "gherkin_steps": 20,
+      "new_methods": 2,
+      "covered": 20
+    }
+  },
+  "design_sources": [
+    {
+      "label": "D2",
+      "doc": "docs/design/products/catalogue-query-options.md",
+      "section": "Sorting",
+      "lines": [
+        12,
+        22
+      ],
+      "score": 0.2177,
+      "id": "docs/design/products/catalogue-query-options.md#sorting#0"
+    },
+    {
+      "label": "D3",
+      "doc": "docs/design/products/catalogue-query-options.md",
+      "section": "Field selection",
+      "lines": [
+        25,
+        27
+      ],
+      "score": 0.2161,
+      "id": "docs/design/products/catalogue-query-options.md#field-selection#0"
+    },
+    {
+      "label": "D4",
+      "doc": "docs/design/products/catalogue-query-options.md",
+      "section": "Paging rules",
+      "lines": [
+        30,
+        34
+      ],
+      "score": 0.2013,
+      "id": "docs/design/products/catalogue-query-options.md#paging-rules#0"
+    }
+  ],
+  "rag": {
+    "mode": "hybrid",
+    "passages": [
+      {
+        "label": "D1",
+        "doc": "docs/design/products-api.md",
+        "section": "Business rules worth testing",
+        "lines": [
+          25,
+          29
+        ],
+        "score": 0.2076,
+        "id": "docs/design/products-api.md#business-rules-worth-testing#0"
+      },
+      {
+        "label": "D2",
+        "doc": "docs/design/products/catalogue-query-options.md",
+        "section": "Sorting",
+        "lines": [
+          12,
+          22
+        ],
+        "score": 0.2177,
+        "id": "docs/design/products/catalogue-query-options.md#sorting#0"
+      },
+      {
+        "label": "D3",
+        "doc": "docs/design/products/catalogue-query-options.md",
+        "section": "Field selection",
+        "lines": [
+          25,
+          27
+        ],
+        "score": 0.2161,
+        "id": "docs/design/products/catalogue-query-options.md#field-selection#0"
+      },
+      {
+        "label": "D4",
+        "doc": "docs/design/products/catalogue-query-options.md",
+        "section": "Paging rules",
+        "lines": [
+          30,
+          34
+        ],
+        "score": 0.2013,
+        "id": "docs/design/products/catalogue-query-options.md#paging-rules#0"
+      },
+      {
+        "label": "D5",
+        "doc": "docs/design/products/catalogue-query-options.md",
+        "section": "Search and category counts",
+        "lines": [
+          37,
+          39
+        ],
+        "score": 0.2068,
+        "id": "docs/design/products/catalogue-query-options.md#search-and-category-counts#0"
+      },
+      {
+        "label": "D6",
+        "doc": "docs/design/release-notes.md",
+        "section": "2026.10 \u2014 Catalogue",
+        "lines": [
+          4,
+          5
+        ],
+        "score": 0.2095,
+        "id": "docs/design/release-notes.md#2026-10-catalogue#0"
+      }
+    ],
+    "cited": [
+      "D2",
+      "D3",
+      "D4"
+    ],
+    "warnings": [],
+    "index": {
+      "documents": 23,
+      "chunks": 73,
+      "changed_files": 0,
+      "removed_files": 0,
+      "embedded_chunks": 0,
+      "vectors": 73,
+      "seconds": 0.01
+    },
+    "index_path": "/home/bhadr/scripts/Automated_Test_Agent/cache/rag_index-worktree-f1c3ec63.json",
+    "queries": 7,
+    "seconds": 2.66,
+    "tokens": 543
+  },
+  "metrics": {
+    "timings": {
+      "rag": 2.66,
+      "scenarios": 5.15,
+      "java": 3.18,
+      "validate": 0.02,
+      "verify": 9.89
+    },
+    "llm": {
+      "calls": 3,
+      "prompt_tokens": 5156,
+      "completion_tokens": 528,
+      "prompt_chars": 20880
+    },
+    "citations": {
+      "citations": 6,
+      "valid": 6,
+      "validity": 1.0
+    },
+    "first_pass_ok": true,
+    "uncovered_before_repair": 0,
+    "duplicates_before_repair": 0,
+    "reuse": {
+      "steps": 20,
+      "reused": 15,
+      "ratio": 0.75
+    },
+    "repaired": false,
+    "validation_ok": true,
+    "seconds": 23.88
+  },
+  "gherkin": "```gherkin\n# Source: docs/design/products/catalogue-query-options.md \u203a Sorting\n@STORY-105 @positive\nScenario: Sorting products by price ascending\n  When I request products with \"sortBy=price&order=asc\"\n  Then the first returned product id should be 31\n  And the product title should be \"Lemon\"\n  And the response field \"price\" should be 0.79\n\n# Source: docs/design/products/catalogue-query-options.md \u203a Sorting\n@STORY-105 @positive\nScenario: Sorting products by price descending\n  When I request products with \"sortBy=price&order=desc\"\n  Then the first returned product id should be 170\n  And the product title should be \"Durango SXT RWD\"\n\n# Source: docs/design/products/catalogue-query-options.md \u203a Sorting\n@STORY-105 @negative\nScenario: Sorting with an invalid order value\n  When I request products with \"sortBy=price&order=sideways\"\n  Then the response status code should be 400\n  And the response message should be \"Invalid 'order' - should be either 'asc' or 'desc'\"\n\n# Source: docs/design/products/catalogue-query-options.md \u203a Field selection\n@STORY-105 @positive\nScenario: Selecting only title and price fields\n  When I request products with \"select=title,price\"\n  Then every returned product should mention \"id\"\n  And every returned product should mention \"title\"\n  And every returned product should mention \"price\"\n\n# Source: docs/design/products/catalogue-query-options.md \u203a Paging rules\n@STORY-105 @positive\nScenario: Requesting all products with limit 0\n  When I request products with \"limit=0\"\n  Then the response list \"products\" should contain 194 items\n  And the response field \"limit\" should be 194\n\n# Source: docs/design/products/catalogue-query-options.md \u203a Paging rules\n@STORY-105 @positive\nScenario: Requesting a partial page with limit 5 and skip 190\n  When I request products with limit 5 and skip 190\n  Then the response list \"products\" should contain 4 items\n  And the response field \"limit\" should be 4\n```"
+}

@@ -1,0 +1,98 @@
+{
+  "ok": true,
+  "story_id": "STORY-105",
+  "story_name": "Shopper can sort and page through the catalogue",
+  "module": "products",
+  "mode": "append",
+  "scenarios": 7,
+  "pr_url": null,
+  "story_url": "stories.json#STORY-105",
+  "feature_file": "/home/bhadr/.cache/ata-eval/worktree/src/test/resources/features/products/products.feature",
+  "stepdef_file": "/home/bhadr/.cache/ata-eval/worktree/src/test/java/com/demo/framework/stepdefinitions/products/ProductsStepDef.java",
+  "story_updated": false,
+  "verification": {
+    "ok": false,
+    "ran": true,
+    "passed": [
+      "Product catalogue - Asking for limit 0 returns all 194 products and the envelope reports limit 194",
+      "Product catalogue - Asking for limit 5 from skip 190 returns only the 4 last products"
+    ],
+    "failed": [
+      {
+        "name": "Product catalogue - Sorting products by price ascending shows product 31 Lemon first with price 0.79",
+        "message": "java.lang.NullPointerException: Cannot invoke \"java.lang.Integer.intValue()\" because the return value of \"io.restassured.internal.common.path.ObjectConverter.convertObjectTo(Object, java.lang.Class)\" "
+      },
+      {
+        "name": "Product catalogue - Sorting products by price descending shows product 170 Durango SXT RWD first",
+        "message": "java.lang.NullPointerException: Cannot invoke \"java.lang.Integer.intValue()\" because the return value of \"io.restassured.internal.common.path.ObjectConverter.convertObjectTo(Object, java.lang.Class)\" "
+      },
+      {
+        "name": "Product catalogue - Sorting with an invalid order returns status 400 with message",
+        "message": "org.opentest4j.AssertionFailedError: [HTTP status. Body: {\"products\":[],\"total\":0,\"skip\":0,\"limit\":0}] "
+      },
+      {
+        "name": "Product catalogue - Selecting only title and price returns items that contain just id, title, and price",
+        "message": "java.lang.AssertionError: "
+      },
+      {
+        "name": "Product catalogue - Asking for limit -1 returns status 400 with message",
+        "message": "org.opentest4j.AssertionFailedError: "
+      }
+    ],
+    "summary": "2/7 scenarios passed"
+  },
+  "validation": {
+    "ok": true,
+    "errors": [],
+    "warnings": [
+      "No @Given/@When/@Then annotations found in generated methods"
+    ],
+    "uncovered_steps": [],
+    "duplicate_steps": [],
+    "stats": {
+      "scenarios": 7,
+      "gherkin_steps": 22,
+      "new_methods": 0,
+      "covered": 22
+    }
+  },
+  "design_sources": [],
+  "rag": {
+    "mode": "off",
+    "passages": [],
+    "cited": [],
+    "warnings": []
+  },
+  "metrics": {
+    "timings": {
+      "rag": 0.0,
+      "scenarios": 5.23,
+      "java": 4.56,
+      "validate": 0.01,
+      "verify": 10.89
+    },
+    "llm": {
+      "calls": 3,
+      "prompt_tokens": 3344,
+      "completion_tokens": 708,
+      "prompt_chars": 13843
+    },
+    "citations": {
+      "citations": 0,
+      "valid": 0,
+      "validity": null
+    },
+    "first_pass_ok": true,
+    "uncovered_before_repair": 0,
+    "duplicates_before_repair": 0,
+    "reuse": {
+      "steps": 22,
+      "reused": 22,
+      "ratio": 1.0
+    },
+    "repaired": false,
+    "validation_ok": true,
+    "seconds": 23.6
+  },
+  "gherkin": "@STORY-105 @positive\nScenario: Sorting products by price ascending shows product 31 Lemon first with price 0.79\n  When I search products for \"price=asc\"\n  Then the first returned product id should be 31\n  And the product title should be \"Lemon\"\n  And the response field \"price\" should be 0.79\n\n@STORY-105 @positive\nScenario: Sorting products by price descending shows product 170 Durango SXT RWD first\n  When I search products for \"price=desc\"\n  Then the first returned product id should be 170\n  And the product title should be \"Durango SXT RWD\"\n\n@STORY-105 @negative\nScenario: Sorting with an invalid order returns status 400 with message\n  When I search products for \"price=sideways\"\n  Then the response status code should be 400\n  And the response message should be \"Invalid 'order' - should be either 'asc' or 'desc'\"\n\n@STORY-105 @positive\nScenario: Selecting only title and price returns items that contain just id, title, and price\n  When I search products for \"fields=title,price\"\n  Then every returned product should mention \"id\"\n  And every returned product should mention \"title\"\n  And every returned product should mention \"price\"\n\n@STORY-105 @positive\nScenario: Asking for limit 0 returns all 194 products and the envelope reports limit 194\n  When I request products with limit 0 and skip 0\n  Then the response list \"products\" should contain 194 items\n  And the response field \"limit\" should be 194\n\n@STORY-105 @positive\nScenario: Asking for limit 5 from skip 190 returns only the 4 last products\n  When I request products with limit 5 and skip 190\n  Then the response list \"products\" should contain 4 items\n\n@STORY-105 @negative\nScenario: Asking for limit -1 returns status 400 with message\n  When I request products with limit -1 and skip 0\n  Then the response status code should be 400\n  And the response message should be \"Invalid 'limit' - must be a positive number or 0\""
+}

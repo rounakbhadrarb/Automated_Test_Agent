@@ -1,0 +1,218 @@
+{
+  "ok": true,
+  "story_id": "STORY-109",
+  "story_name": "Signed-in customer reads protected resources",
+  "module": "auth",
+  "mode": "append",
+  "scenarios": 5,
+  "pr_url": null,
+  "story_url": "stories.json#STORY-109",
+  "feature_file": "/home/bhadr/.cache/ata-eval/worktree/src/test/resources/features/auth/auth.feature",
+  "stepdef_file": "/home/bhadr/.cache/ata-eval/worktree/src/test/java/com/demo/framework/stepdefinitions/auth/AuthStepDef.java",
+  "story_updated": false,
+  "verification": {
+    "ok": false,
+    "ran": true,
+    "passed": [
+      "Customer authentication - Current-user call for emilys returns user id 1 with role admin",
+      "Customer authentication - Logging in with an unknown username returns 400 with message Invalid credentials"
+    ],
+    "failed": [
+      {
+        "name": "Customer authentication - Requesting the protected product 1 with a valid token returns the correct product",
+        "message": "org.opentest4j.AssertionFailedError: [HTTP status. Body: <!DOCTYPE html>"
+      },
+      {
+        "name": "Customer authentication - Requesting the protected cart 1 without a token returns 401 with message Access Token is required",
+        "message": "org.opentest4j.AssertionFailedError: [HTTP status. Body: <!DOCTYPE html>"
+      },
+      {
+        "name": "Customer authentication - Requesting a protected resource with a malformed token returns 401 with message Invalid/Expired Token!",
+        "message": "org.opentest4j.AssertionFailedError: [HTTP status. Body: <!DOCTYPE html>"
+      }
+    ],
+    "summary": "2/5 scenarios passed"
+  },
+  "validation": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "uncovered_steps": [],
+    "duplicate_steps": [],
+    "stats": {
+      "scenarios": 5,
+      "gherkin_steps": 19,
+      "new_methods": 2,
+      "covered": 19
+    }
+  },
+  "design_sources": [
+    {
+      "label": "D1",
+      "doc": "docs/design/auth-api.md",
+      "section": "Endpoints",
+      "lines": [
+        4,
+        15
+      ],
+      "score": 0.1846,
+      "id": "docs/design/auth-api.md#endpoints#0"
+    },
+    {
+      "label": "D3",
+      "doc": "docs/design/auth/protected-resources.md",
+      "section": "Concept",
+      "lines": [
+        3,
+        8
+      ],
+      "score": 0.1688,
+      "id": "docs/design/auth/protected-resources.md#concept#0"
+    },
+    {
+      "label": "D4",
+      "doc": "docs/design/auth/protected-resources.md",
+      "section": "Token rules",
+      "lines": [
+        12,
+        17
+      ],
+      "score": 0.1692,
+      "id": "docs/design/auth/protected-resources.md#token-rules#0"
+    },
+    {
+      "label": "D5",
+      "doc": "docs/design/auth/protected-resources.md",
+      "section": "Token lifetime",
+      "lines": [
+        20,
+        22
+      ],
+      "score": 0.185,
+      "id": "docs/design/auth/protected-resources.md#token-lifetime#0"
+    }
+  ],
+  "rag": {
+    "mode": "hybrid",
+    "passages": [
+      {
+        "label": "D1",
+        "doc": "docs/design/auth-api.md",
+        "section": "Endpoints",
+        "lines": [
+          4,
+          15
+        ],
+        "score": 0.1846,
+        "id": "docs/design/auth-api.md#endpoints#0"
+      },
+      {
+        "label": "D2",
+        "doc": "docs/design/auth-api.md",
+        "section": "Security rules worth testing",
+        "lines": [
+          18,
+          20
+        ],
+        "score": 0.1775,
+        "id": "docs/design/auth-api.md#security-rules-worth-testing#0"
+      },
+      {
+        "label": "D3",
+        "doc": "docs/design/auth/protected-resources.md",
+        "section": "Concept",
+        "lines": [
+          3,
+          8
+        ],
+        "score": 0.1688,
+        "id": "docs/design/auth/protected-resources.md#concept#0"
+      },
+      {
+        "label": "D4",
+        "doc": "docs/design/auth/protected-resources.md",
+        "section": "Token rules",
+        "lines": [
+          12,
+          17
+        ],
+        "score": 0.1692,
+        "id": "docs/design/auth/protected-resources.md#token-rules#0"
+      },
+      {
+        "label": "D5",
+        "doc": "docs/design/auth/protected-resources.md",
+        "section": "Token lifetime",
+        "lines": [
+          20,
+          22
+        ],
+        "score": 0.185,
+        "id": "docs/design/auth/protected-resources.md#token-lifetime#0"
+      },
+      {
+        "label": "D6",
+        "doc": "docs/design/non-functional-requirements.md",
+        "section": "Security",
+        "lines": [
+          15,
+          16
+        ],
+        "score": 0.1726,
+        "id": "docs/design/non-functional-requirements.md#security#0"
+      }
+    ],
+    "cited": [
+      "D1",
+      "D3",
+      "D4",
+      "D5"
+    ],
+    "warnings": [],
+    "index": {
+      "documents": 23,
+      "chunks": 73,
+      "changed_files": 0,
+      "removed_files": 0,
+      "embedded_chunks": 0,
+      "vectors": 73,
+      "seconds": 0.01
+    },
+    "index_path": "/home/bhadr/scripts/Automated_Test_Agent/cache/rag_index-worktree-f1c3ec63.json",
+    "queries": 6,
+    "seconds": 3.08,
+    "tokens": 576
+  },
+  "metrics": {
+    "timings": {
+      "rag": 3.08,
+      "scenarios": 4.71,
+      "java": 2.88,
+      "validate": 0.02,
+      "verify": 10.86
+    },
+    "llm": {
+      "calls": 3,
+      "prompt_tokens": 5235,
+      "completion_tokens": 530,
+      "prompt_chars": 21295
+    },
+    "citations": {
+      "citations": 12,
+      "valid": 12,
+      "validity": 1.0
+    },
+    "first_pass_ok": true,
+    "uncovered_before_repair": 0,
+    "duplicates_before_repair": 0,
+    "reuse": {
+      "steps": 19,
+      "reused": 16,
+      "ratio": 0.842
+    },
+    "repaired": false,
+    "validation_ok": true,
+    "seconds": 24.08
+  },
+  "gherkin": "```gherkin\n# Source: docs/design/auth-api.md \u203a Endpoints\n# Source: docs/design/auth/protected-resources.md \u203a Concept\n# Source: docs/design/auth/protected-resources.md \u203a Token rules\n@STORY-109 @positive\nScenario: Requesting the protected product 1 with a valid token returns the correct product\n  Given I am logged in as \"emilys\" with password \"emilyspass\"\n  When I request \"GET /auth/products/1\"\n  Then the response status code should be 200\n  And the response field \"name\" should be \"Essence Mascara Lash Princess\"\n\n# Source: docs/design/auth-api.md \u203a Endpoints\n# Source: docs/design/auth/protected-resources.md \u203a Concept\n# Source: docs/design/auth/protected-resources.md \u203a Token rules\n@STORY-109 @negative\nScenario: Requesting the protected cart 1 without a token returns 401 with message Access Token is required\n  When I request \"GET /auth/carts/1\" without a token\n  Then the response status code should be 401\n  And the response message should be \"Access Token is required\"\n\n# Source: docs/design/auth-api.md \u203a Endpoints\n# Source: docs/design/auth/protected-resources.md \u203a Concept\n# Source: docs/design/auth/protected-resources.md \u203a Token rules\n@STORY-109 @negative\nScenario: Requesting a protected resource with a malformed token returns 401 with message Invalid/Expired Token!\n  Given I use the access token \"malformed_token\"\n  When I request \"GET /auth/products/1\"\n  Then the response status code should be 401\n  And the response message should be \"Invalid/Expired Token!\"\n\n# Source: docs/design/auth-api.md \u203a Endpoints\n# Source: docs/design/auth/protected-resources.md \u203a Token lifetime\n@STORY-109 @positive\nScenario: Current-user call for emilys returns user id 1 with role admin\n  Given I am logged in as \"emilys\" with password \"emilyspass\"\n  When I request my profile\n  Then the response status code should be 200\n  And the response field \"id\" should be \"1\"\n  And the response field \"role\" should be \"admin\"\n\n# Source: docs/design/auth-api.md \u203a Endpoints\n@STORY-109 @negative\nScenario: Logging in with an unknown username returns 400 with message Invalid credentials\n  When I log in with username \"unknown_user\" and password \"wrongpass\"\n  Then the response status code should be 400\n  And the response message should be \"Invalid credentials\"\n```"
+}

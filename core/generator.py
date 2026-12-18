@@ -220,7 +220,94 @@ Example output format:
     return _chat(prompt)
 
 
-def generate_imports_needed(module: str, new_methods_java: str, existing_imports: list[str]) -> list[str]:
+def _project_classes() -> dict[str, set[str]]:
+    """Simple class name -> fully qualified names, read from the test source tree."""
+    classes: dict[str, set[str]] = {}
+    root = config.java_root()
+    if not root.is_dir():
+        return classes
+    for path in root.rglob("*.java"):
+        try:
+            head = path.read_text(errors="ignore")[:4000]
+        except OSError:
+            continue
+        m = re.search(r"^\s*package\s+([\w.]+)\s*;", head, re.M)
+        fqcn = f"{m.group(1)}.{path.stem}" if m else path.stem
+        classes.setdefault(path.stem, set()).add(fqcn)
+    return classes
+
+
+def _package_root(fqcns: set[str]) -> str:
+    """Longest package prefix shared by every project class (e.g. com.demo.framework), at least two parts."""
+    pkgs = [fq.rsplit(".", 1)[0].split(".") for fq in fqcns if "." in fq]
+    if not pkgs:
+        return ""
+    root = []
+    for parts in zip(*pkgs):
+        if len(set(parts)) != 1:
+            break
+        root.append(parts[0])
+    return ".".join(root) if len(root) >= 2 else ""
+
+
+def resolve_project_imports(imports: list[str], methods_java: str, existing_imports: list[str],
+                            package: str = "", classes: dict[str, set[str]] | None = None) -> list[str]:
+    """
+    Check imports that point into the project's own packages against the real source tree.
+    The LLM only sees the skill file, so it can guess a wrong package for a project class
+    (e.g. com.demo.framework.api.ApiClient instead of ...client.ApiClient), which breaks
+    compilation. Wrong guesses are rewritten when the class name is unique, otherwise dropped;
+    project classes used in the methods but not imported are added.
+    """
+    classes = _project_classes() if classes is None else classes
+    if not classes:
+        return imports
+    known = {fq for fqs in classes.values() for fq in fqs}
+    base = _package_root(known) or config.base_package()
+    imported = {re.sub(r"^import\s+(static\s+)?|\s*;$", "", i).rsplit(".", 1)[-1] for i in existing_imports}
+
+    def unique(simple: str) -> str | None:
+        fqs = classes.get(simple, set())
+        return next(iter(fqs)) if len(fqs) == 1 else None
+
+    resolved: list[str] = []
+    for stmt in imports:
+        m = re.match(r"^import\s+(static\s+)?([\w.]+?)(\.\*)?\s*;$", stmt)
+        if not m or not m.group(2).startswith(base + "."):
+            resolved.append(stmt)
+            continue
+        static, target, star = m.group(1) or "", m.group(2), m.group(3) or ""
+        cls_path, member = (target.rsplit(".", 1) if static and not star else (target, ""))
+        if cls_path in known or (star and not static and any(fq.startswith(cls_path + ".") for fq in known)):
+            resolved.append(stmt)
+            continue
+        fixed = unique(cls_path.rsplit(".", 1)[-1])
+        if not fixed:
+            print(f"  ⚠️  Dropped import of unknown project class: {stmt}")
+            continue
+        if not static and fixed.rsplit(".", 1)[0] == package:
+            continue  # same package, no import needed
+        new = f"import {static}{fixed}{'.' + member if member else ''}{star};"
+        print(f"  🔧 Import corrected from source tree: {stmt} → {new}")
+        resolved.append(new)
+
+    code = re.sub(r'"(?:\\.|[^"\\])*"', '""', methods_java)  # ignore words inside string literals
+    used = set(re.findall(r"\b([A-Z]\w*)\b", code))
+    have = imported | {re.sub(r"^import\s+(static\s+)?|\s*;$", "", i).rsplit(".", 1)[-1] for i in resolved}
+    for simple in sorted(used & classes.keys() - have):
+        fq = unique(simple)
+        if fq and fq.startswith(base + ".") and fq.rsplit(".", 1)[0] != package:
+            resolved.append(f"import {fq};")
+
+    out = []
+    for stmt in resolved:
+        if stmt not in out and stmt not in existing_imports:
+            out.append(stmt)
+    return out
+
+
+def generate_imports_needed(module: str, new_methods_java: str, existing_imports: list[str],
+                            package: str = "") -> list[str]:
     """
     Given the generated Java methods, determine which new imports are needed.
     Returns list of import statements not already in the file.
@@ -258,7 +345,7 @@ import static org.assertj.core.api.Assertions.assertThat;
         if stmt not in existing_imports and "import io.cucumber.java.en.*;" not in existing_imports \
                 and stmt not in imports:
             imports.append(stmt)
-    return imports
+    return resolve_project_imports(imports, new_methods_java, existing_imports, package)
 
 
 if __name__ == "__main__":

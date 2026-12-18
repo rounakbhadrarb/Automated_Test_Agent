@@ -1,0 +1,91 @@
+{
+  "ok": true,
+  "story_id": "GH-1",
+  "story_name": "Customer can manage carts linked to their account",
+  "module": "carts",
+  "mode": "append",
+  "scenarios": 5,
+  "pr_url": null,
+  "story_url": "https://github.com/rounakbhadrarb/Demo_framework/issues/1",
+  "feature_file": "/home/bhadr/.cache/ata-eval/worktree/src/test/resources/features/carts/carts.feature",
+  "stepdef_file": "/home/bhadr/.cache/ata-eval/worktree/src/test/java/com/demo/framework/stepdefinitions/carts/CartsStepDef.java",
+  "story_updated": false,
+  "verification": {
+    "ok": false,
+    "ran": true,
+    "passed": [
+      "Shopping carts - Deleting an unknown cart returns status 404 with appropriate message"
+    ],
+    "failed": [
+      {
+        "name": "Shopping carts - Requesting the carts of user 33 returns status 200 and all carts belong to user 33",
+        "message": "org.opentest4j.AssertionFailedError: "
+      },
+      {
+        "name": "Shopping carts - Requesting the carts of an unknown user returns status 404 with appropriate message",
+        "message": "org.opentest4j.AssertionFailedError: [HTTP status. Body: {\"carts\":[{\"id\":1,\"products\":[{\"id\":162,\"title\":\"Blue Frock\",\"price\":29.99,\"quantity\":4,\"total\":119.96,\"discountPercentage\":12.13,\"discountedTo"
+      },
+      {
+        "name": "Shopping carts - Merging one new product into cart 1 returns status 200 and updates the product count",
+        "message": "org.opentest4j.AssertionFailedError: [HTTP status. Body: <!DOCTYPE html>"
+      },
+      {
+        "name": "Shopping carts - Deleting cart 1 returns status 200 and shows the cart as deleted",
+        "message": "java.lang.NullPointerException: Cannot invoke \"java.lang.Boolean.booleanValue()\" because the return value of \"io.restassured.internal.common.path.ObjectConverter.convertObjectTo(Object, java.lang.Clas"
+      }
+    ],
+    "summary": "1/5 scenarios passed"
+  },
+  "validation": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "uncovered_steps": [],
+    "duplicate_steps": [],
+    "stats": {
+      "scenarios": 5,
+      "gherkin_steps": 17,
+      "new_methods": 4,
+      "covered": 17
+    }
+  },
+  "design_sources": [],
+  "rag": {
+    "mode": "off",
+    "passages": [],
+    "cited": [],
+    "warnings": []
+  },
+  "metrics": {
+    "timings": {
+      "rag": 0.0,
+      "scenarios": 7.23,
+      "java": 4.31,
+      "validate": 2.91,
+      "verify": 9.76
+    },
+    "llm": {
+      "calls": 4,
+      "prompt_tokens": 4679,
+      "completion_tokens": 641,
+      "prompt_chars": 19000
+    },
+    "citations": {
+      "citations": 0,
+      "valid": 0,
+      "validity": null
+    },
+    "first_pass_ok": false,
+    "uncovered_before_repair": 1,
+    "duplicates_before_repair": 0,
+    "reuse": {
+      "steps": 17,
+      "reused": 11,
+      "ratio": 0.647
+    },
+    "repaired": true,
+    "validation_ok": true,
+    "seconds": 28.23
+  },
+  "gherkin": "@GH-1 @positive\n  Scenario: Requesting the carts of user 33 returns status 200 and all carts belong to user 33\n    When I request the carts of user 33\n    Then the response status code should be 200\n    And the response list \"carts\" should not be empty\n    And the response field \"userId\" should be \"33\"\n\n  @GH-1 @negative\n  Scenario: Requesting the carts of an unknown user returns status 404 with appropriate message\n    When I request the carts of user 999999\n    Then the response status code should be 404\n    And the response message should be \"User with id '999999' not found\"\n\n  @GH-1 @positive\n  Scenario: Merging one new product into cart 1 returns status 200 and updates the product count\n    Given a cart with the following products:\n      | productId | quantity |\n      | 101       | 2        |\n      | 102       | 2        |\n    When I add a product with productId \"103\" and quantity 1 to cart 1\n    Then the response status code should be 200\n    And the response field \"productCount\" should be 5\n\n  @GH-1 @positive\n  Scenario: Deleting cart 1 returns status 200 and shows the cart as deleted\n    When I delete the cart with id 1\n    Then the response status code should be 200\n    And the response field \"deleted\" should be true\n\n  @GH-1 @negative\n  Scenario: Deleting an unknown cart returns status 404 with appropriate message\n    When I delete the cart with id 9999\n    Then the response status code should be 404\n    And the response message should be \"Cart with id '9999' not found\""
+}

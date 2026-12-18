@@ -1,0 +1,3 @@
+config,runs,scenarios,passed,scenario_pass_rate,runs_validated,compile_success,first_pass_validation,hallucinated_steps_mean,step_reuse_ratio,ac_coverage,citation_validity,citations_per_run,prompt_tokens_mean,seconds_mean
+skill_only,36,196,86,0.439,36,35/36,0.639,0.833,0.692,0.921,,0.0,3765.222,25.628
+skill_rag,36,193,136,0.705,36,33/36,0.667,0.833,0.674,0.964,1.0,10.61,6129.583,25.859
